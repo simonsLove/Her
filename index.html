@@ -9,14 +9,14 @@
   <meta name="apple-mobile-web-app-title" content="Her" />
   <title>Her</title>
 
-  <!-- Playful retro display serif + friendly rounded UI sans -->
+  <!-- Google Fonts: Playful retro serif + friendly rounded UI sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
 
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons (safely checked before calling) -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Supabase JS v2 SDK -->
+  <!-- Supabase JS v2 SDK (safely checked before calling) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -25,11 +25,11 @@
       --soft: #DCD6F7;
       --accent: #A6B1E1;
       --ink: #424874;
-      --ink-muted: #5F6694;
+      --ink-muted: #5E648B;
       --white: #FFFFFF;
-      --font-display: 'Fraunces', 'DM Serif Display', 'Playfair Display', Georgia, serif;
-      --font-ui: 'Fredoka', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+      --font-ui: 'Fredoka', system-ui, -apple-system, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -63,8 +63,6 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border-left: 0 solid var(--ink);
-      border-right: 0 solid var(--ink);
     }
 
     @media (min-width: 520px) {
@@ -76,18 +74,18 @@
       .app-shell {
         height: 844px;
         max-height: calc(100dvh - 36px);
-        border-radius: 38px;
+        border-radius: 36px;
         border: 2.5px solid var(--ink);
         box-shadow: 0 24px 60px rgba(66, 72, 116, 0.18);
       }
     }
 
-    /* Header in #A6B1E1 */
+    /* Sticky Top Header */
     .topbar {
-      shrink: 0;
+      flex-shrink: 0;
       background: var(--accent);
       border-bottom: 2px solid var(--ink);
-      padding: max(14px, env(safe-area-inset-top)) 20px 12px 22px;
+      padding: max(14px, env(safe-area-inset-top)) 18px 12px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -96,7 +94,7 @@
 
     .brand-wrap {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
       min-width: 0;
     }
@@ -104,10 +102,10 @@
     .brand-title {
       font-family: var(--font-display);
       font-size: 32px;
-      font-weight: 800;
+      font-weight: 400;
       line-height: 1;
       color: var(--ink);
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
 
     .sync-pill {
@@ -133,7 +131,7 @@
 
     .sync-pill.is-live .sync-dot {
       background: #2E8B57;
-      box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.2);
+      box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.22);
     }
 
     .heart-btn {
@@ -146,16 +144,15 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+      transition: transform 0.18s var(--ease), background 0.18s ease;
       flex-shrink: 0;
     }
-
     .heart-btn:active {
       transform: scale(0.92);
       background: var(--white);
     }
 
-    /* Scrollable content */
+    /* Main Scrollable Area */
     .viewport {
       flex: 1;
       overflow-y: auto;
@@ -168,29 +165,65 @@
 
     .tab-panel {
       display: none;
-      animation: panelIn 0.32s var(--ease-spring) forwards;
+      animation: fadeUp 0.26s var(--ease) forwards;
     }
     .tab-panel.is-active {
       display: block;
     }
 
-    @keyframes panelIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Status banner */
+    /* Reusable Buttons & Inputs */
+    .pill-btn {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s var(--ease), background 0.15s ease;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.secondary { background: var(--white); }
+    .pill-btn.dark { background: var(--ink); color: var(--white); }
+
+    .field-input {
+      width: 100%;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field-input::placeholder { color: var(--ink-muted); }
+
+    .feedback-line {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 8px;
+      min-height: 15px;
+    }
+
     .notice-card {
       background: var(--white);
       border: 2px solid var(--ink);
       border-radius: 22px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       margin-bottom: 14px;
       display: flex;
       align-items: center;
@@ -199,41 +232,12 @@
       box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
     }
 
-    .notice-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .notice-sub {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
-    .pill-btn {
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 14px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.18s var(--ease-spring);
-    }
-    .pill-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Distance Radar */
+    /* TAB 1: DISTANCE RADAR */
     .radar-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-width: 356px;
+      max-width: 340px;
       margin: 4px auto 16px auto;
       border-radius: 999px;
       background: radial-gradient(circle at center, rgba(220, 214, 247, 0.55) 0%, rgba(244, 238, 255, 0.15) 72%);
@@ -246,13 +250,13 @@
       top: 50%;
       transform: translate(-50%, -50%);
       border-radius: 999px;
-      border: 1.5px solid rgba(66, 72, 116, 0.34);
+      border: 1.5px solid rgba(66, 72, 116, 0.28);
       pointer-events: none;
     }
-    .ring-1 { width: 96%; height: 96%; }
-    .ring-2 { width: 74%; height: 74%; }
-    .ring-3 { width: 52%; height: 52%; }
-    .ring-4 { width: 30%; height: 30%; }
+    .ring-1 { width: 95%; height: 95%; }
+    .ring-2 { width: 73%; height: 73%; }
+    .ring-3 { width: 51%; height: 51%; }
+    .ring-4 { width: 29%; height: 29%; }
 
     .radar-connector {
       position: absolute;
@@ -261,7 +265,7 @@
       height: 2px;
       background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 10px);
       transform-origin: 0 50%;
-      opacity: 0.55;
+      opacity: 0.5;
       pointer-events: none;
       display: none;
     }
@@ -274,44 +278,42 @@
       background: var(--soft);
       border: 2.5px solid var(--ink);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 0 rgba(66, 72, 116, 0.16);
+      box-shadow: 0 5px 0 rgba(66, 72, 116, 0.16);
       overflow: hidden;
-      z-index: 6;
-      transition: left 0.65s var(--ease-spring), top 0.65s var(--ease-spring);
+      transform: translate(-50%, -50%);
+      transition: left 0.55s var(--ease), top 0.55s var(--ease);
     }
-
     .radar-avatar.me {
       left: 50%;
       top: 50%;
-      transform: translate(-50%, -50%);
       z-index: 7;
     }
-
     .radar-avatar.partner {
-      display: none;
-      transform: translate(-50%, -50%);
+      left: 74%;
+      top: 28%;
+      z-index: 6;
+      opacity: 0.88;
     }
-
+    .radar-avatar.partner.is-live {
+      opacity: 1;
+    }
     .radar-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
-
     .radar-avatar-text {
       font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 18px;
       color: var(--ink);
       line-height: 1;
     }
-
     .radar-tag {
       position: absolute;
-      bottom: 3px;
+      bottom: 2px;
       padding: 1px 6px;
       border-radius: 999px;
       background: var(--white);
@@ -319,9 +321,11 @@
       font-size: 9px;
       font-weight: 700;
       color: var(--ink);
+      display: none;
     }
+    .radar-avatar.has-photo .radar-tag { display: block; }
+    .radar-avatar.has-photo .radar-avatar-text { display: none; }
 
-    /* Distance cards */
     .distance-banner {
       background: var(--soft);
       border: 2px solid var(--ink);
@@ -329,16 +333,9 @@
       padding: 14px 18px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
       box-shadow: 0 4px 0 rgba(66, 72, 116, 0.14);
       margin-bottom: 12px;
-    }
-
-    .distance-metric-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
 
     .distance-icon-badge {
@@ -355,14 +352,13 @@
 
     .distance-main {
       font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 800;
+      font-size: 26px;
       color: var(--ink);
       line-height: 1.05;
     }
 
     .distance-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--ink-muted);
       margin-top: 2px;
     }
@@ -384,15 +380,14 @@
 
     .location-title {
       font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 19px;
       color: var(--ink);
     }
 
     .location-meta {
       font-size: 11px;
       color: var(--ink-muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .coords-grid {
@@ -405,8 +400,8 @@
     .coord-mini {
       background: var(--bg);
       border: 1.5px solid var(--ink);
-      border-radius: 18px;
-      padding: 10px 12px;
+      border-radius: 16px;
+      padding: 9px 11px;
     }
 
     .coord-mini-label {
@@ -444,26 +439,17 @@
       gap: 8px;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--ink);
-      transition: transform 0.16s var(--ease-spring);
+      transition: transform 0.15s var(--ease);
     }
     .gps-btn:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 var(--ink);
     }
 
-    .feedback-line {
-      font-size: 11px;
-      color: var(--ink-muted);
-      text-align: center;
-      margin-top: 8px;
-      min-height: 15px;
-    }
-
-    /* Photos Tab */
+    /* TAB 2: PHOTOS */
     .section-heading {
       font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 800;
+      font-size: 26px;
       color: var(--ink);
       margin-bottom: 12px;
     }
@@ -496,40 +482,23 @@
       flex-shrink: 0;
     }
 
-    .field-input {
-      width: 100%;
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 16px;
-      padding: 11px 14px;
-      font-family: var(--font-ui);
-      font-size: 13px;
-      color: var(--ink);
-      outline: none;
-    }
-    .field-input::placeholder {
-      color: var(--ink-muted);
-    }
-
     .preview-strip {
       display: none;
       margin-top: 10px;
       background: var(--white);
       border: 2px solid var(--ink);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 8px 10px;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .preview-strip.is-visible {
-      display: flex;
-    }
+    .preview-strip.is-visible { display: flex; }
 
     .preview-thumb {
       width: 46px;
       height: 46px;
-      border-radius: 12px;
+      border-radius: 10px;
       object-fit: cover;
       border: 1.5px solid var(--ink);
     }
@@ -544,25 +513,21 @@
       position: relative;
       background: var(--white);
       border: 2px solid var(--ink);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 12px 12px 16px 12px;
-      box-shadow: 0 8px 0 rgba(66, 72, 116, 0.14);
+      box-shadow: 0 7px 0 rgba(66, 72, 116, 0.14);
     }
-    .polaroid:nth-child(odd) {
-      transform: rotate(-0.8deg);
-    }
-    .polaroid:nth-child(even) {
-      transform: rotate(0.9deg);
-    }
+    .polaroid:nth-child(odd) { transform: rotate(-0.8deg); }
+    .polaroid:nth-child(even) { transform: rotate(0.9deg); }
 
     .polaroid-tape {
       position: absolute;
       top: -9px;
       left: 50%;
       transform: translateX(-50%) rotate(-2deg);
-      width: 74px;
+      width: 72px;
       height: 18px;
-      background: rgba(166, 177, 225, 0.72);
+      background: rgba(166, 177, 225, 0.78);
       border: 1.5px solid var(--ink);
       border-radius: 4px;
       pointer-events: none;
@@ -572,7 +537,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       border: 2px solid var(--ink);
       background: var(--soft);
@@ -600,18 +565,25 @@
 
     .polaroid-footer {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 11px;
-      padding: 0 2px;
+      margin-top: 10px;
     }
 
     .polaroid-caption {
       font-family: var(--font-display);
-      font-size: 16px;
+      font-size: 17px;
       color: var(--ink);
-      line-height: 1.25;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .polaroid-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .polaroid-time {
@@ -620,12 +592,12 @@
       white-space: nowrap;
     }
 
-    /* Lists Tab */
+    /* TAB 3: LISTS */
     .lists-bar-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .lists-pills {
@@ -634,13 +606,11 @@
       gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding: 2px 2px 4px 2px;
+      padding: 2px 0 4px 0;
       flex: 1;
       min-width: 0;
     }
-    .lists-pills::-webkit-scrollbar {
-      display: none;
-    }
+    .lists-pills::-webkit-scrollbar { display: none; }
 
     .list-pill {
       border: 2px solid var(--ink);
@@ -648,16 +618,12 @@
       color: var(--ink);
       font-family: var(--font-ui);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       padding: 7px 14px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.16s var(--ease-spring);
-    }
-    .list-pill:active {
-      transform: scale(0.95);
     }
     .list-pill.is-active {
       background: var(--ink);
@@ -676,36 +642,35 @@
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: 0 3px 0 rgba(66, 72, 116, 0.16);
-      transition: transform 0.16s var(--ease-spring);
-    }
-    .add-list-pill-btn:active {
-      transform: scale(0.92);
     }
 
-    .list-inline-form {
-      display: none;
-      background: var(--soft);
-      border: 2px solid var(--ink);
-      border-radius: 20px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+    .list-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      align-items: center;
-    }
-    .list-inline-form.is-open {
-      display: flex;
+      padding: 2px 4px 10px 4px;
     }
 
-    .list-head-actions {
+    .list-head-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
 
+    .list-heading-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .icon-mini-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
       border: 1.5px solid var(--ink);
       background: var(--white);
@@ -714,19 +679,32 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s ease, transform 0.15s var(--ease-spring);
     }
-    .icon-mini-btn:active {
-      transform: scale(0.92);
+    .icon-mini-btn:hover { background: var(--soft); }
+
+    .list-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
-    .icon-mini-btn:hover {
+
+    .list-inline-form {
+      display: none;
       background: var(--soft);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 10px;
+      margin-bottom: 12px;
+      gap: 8px;
+      align-items: center;
     }
+    .list-inline-form.is-open { display: flex; }
 
     .list-form {
       background: var(--white);
       border: 2px solid var(--ink);
-      border-radius: 24px;
+      border-radius: 22px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -740,18 +718,6 @@
       gap: 8px;
     }
 
-    .list-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px 8px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-
     .list-items {
       display: flex;
       flex-direction: column;
@@ -761,15 +727,15 @@
     .list-row {
       background: var(--white);
       border: 2px solid var(--ink);
-      border-radius: 20px;
-      padding: 12px 14px;
+      border-radius: 18px;
+      padding: 11px 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       box-shadow: 0 3px 0 rgba(66, 72, 116, 0.1);
     }
     .list-row.is-done {
-      opacity: 0.62;
+      opacity: 0.65;
       background: var(--soft);
     }
 
@@ -784,19 +750,18 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
     }
-    .check-btn.is-checked {
-      background: var(--ink);
-    }
+    .check-btn.is-checked { background: var(--ink); }
 
     .list-title {
       font-size: 14px;
       font-weight: 600;
       color: var(--ink);
+      word-break: break-word;
     }
-    .list-row.is-done .list-title {
-      text-decoration: line-through;
-    }
+    .list-row.is-done .list-title { text-decoration: line-through; }
 
     .list-note {
       font-size: 11px;
@@ -811,13 +776,22 @@
       cursor: pointer;
       padding: 6px;
       border-radius: 10px;
+      display: grid;
+      place-items: center;
     }
-    .del-btn:hover {
-      color: var(--ink);
-      background: var(--soft);
+    .del-btn:hover { color: var(--ink); background: var(--soft); }
+
+    .empty-card {
+      background: var(--white);
+      border: 2px dashed var(--ink);
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
     }
 
-    /* Floating Bottom Dock in #A6B1E1 */
+    /* Floating Bottom Dock */
     .dock-wrap {
       position: absolute;
       left: 16px;
@@ -836,7 +810,7 @@
       border: 2px solid var(--ink);
       border-radius: 999px;
       padding: 5px;
-      box-shadow: 0 8px 0 rgba(66, 72, 116, 0.22);
+      box-shadow: 0 7px 0 rgba(66, 72, 116, 0.22);
     }
 
     .dock-thumb {
@@ -848,7 +822,7 @@
       border-radius: 999px;
       background: var(--soft);
       border: 2px solid var(--ink);
-      transition: transform 0.36s var(--ease-spring);
+      transition: transform 0.34s var(--ease);
       pointer-events: none;
     }
 
@@ -868,40 +842,28 @@
       border-radius: 999px;
       cursor: pointer;
       opacity: 0.72;
-      transition: opacity 0.2s ease, transform 0.18s var(--ease-spring);
+      transition: opacity 0.2s ease, transform 0.16s var(--ease);
     }
-    .dock-btn.is-active {
-      opacity: 1;
-      font-weight: 700;
-    }
-    .dock-btn:active {
-      transform: scale(0.95);
-    }
-    .dock-btn span {
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .dock-btn.is-active { opacity: 1; }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn span { font-size: 11px; font-weight: 700; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(66, 72, 116, 0.45);
-      backdrop-filter: blur(6px);
+      background: rgba(66, 72, 116, 0.48);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding: 14px;
       z-index: 60;
     }
-    .modal-backdrop.is-open {
-      display: flex;
-    }
+    .modal-backdrop.is-open { display: flex; }
 
     @media (min-width: 520px) {
-      .modal-backdrop {
-        align-items: center;
-      }
+      .modal-backdrop { align-items: center; }
     }
 
     .modal-sheet {
@@ -914,7 +876,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 18px 40px rgba(66, 72, 116, 0.32);
+      box-shadow: 0 18px 40px rgba(66, 72, 116, 0.3);
     }
 
     .modal-head {
@@ -928,8 +890,7 @@
 
     .modal-title {
       font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 22px;
       color: var(--ink);
     }
 
@@ -938,8 +899,17 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       font-size: 13px;
+    }
+
+    .modal-section-label {
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
     }
 
     .mode-switch {
@@ -949,14 +919,13 @@
     }
 
     .mode-option {
-      padding: 11px;
-      border-radius: 18px;
+      padding: 10px;
+      border-radius: 16px;
       border: 2px solid var(--ink);
       background: var(--white);
       color: var(--ink);
       font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 18px;
       cursor: pointer;
     }
     .mode-option.is-selected {
@@ -964,32 +933,76 @@
       color: var(--white);
     }
 
+    .avatar-pickers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .avatar-picker-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-preview-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .avatar-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    details.sql-details {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+    }
+    details.sql-details summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.sql-details summary::-webkit-details-marker { display: none; }
+
     .sql-box {
       background: var(--ink);
       color: var(--bg);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px;
+      font-size: 10px;
       line-height: 1.45;
       overflow-x: auto;
       white-space: pre;
-    }
-
-    .empty-card {
-      background: var(--white);
-      border: 2px dashed var(--ink);
-      border-radius: 22px;
-      padding: 26px 18px;
-      text-align: center;
-      color: var(--ink-muted);
-      font-size: 13px;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header Bar in #A6B1E1 -->
+    <!-- Header -->
     <header class="topbar">
       <div class="brand-wrap">
         <h1 id="app-title" class="brand-title">Her</h1>
@@ -999,8 +1012,7 @@
         </div>
       </div>
 
-      <!-- Double-stroke hand-drawn heart icon button -->
-      <button id="open-settings-btn" class="heart-btn" type="button" aria-label="Settings and Account">
+      <button id="open-settings-btn" class="heart-btn" type="button" aria-label="Settings and Sync">
         <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <path d="M16 27.2C16 27.2 4.8 19.9 4.8 11.7C4.8 8.1 7.5 5.6 10.8 5.6C13.1 5.6 15 6.8 16 8.7C17 6.8 18.9 5.6 21.2 5.6C24.5 5.6 27.2 8.1 27.2 11.7C27.2 19.9 16 27.2 16 27.2Z" stroke="#424874" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M16.8 26.4C16.8 26.4 7.1 19.7 6.4 12.4C6.1 9.2 8.3 6.9 11.3 6.7C13.5 6.6 15.2 7.8 16.3 9.5C17.4 7.6 19.2 6.5 21.5 6.6C24.6 6.8 26.6 9.3 26.3 12.8C25.7 19.8 16.8 26.4 16.8 26.4Z" stroke="#424874" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
@@ -1008,19 +1020,19 @@
       </button>
     </header>
 
-    <!-- Main Scrollable Viewport -->
+    <!-- Scrollable Viewport -->
     <main class="viewport">
       <div id="setup-notice" class="notice-card">
         <div>
-          <div id="notice-title" class="notice-title">Local mode active</div>
-          <div id="notice-sub" class="notice-sub">Tap the heart to switch Her/Him, connect Supabase, or sign in.</div>
+          <div id="notice-title" style="font-size:13px;font-weight:700;">Local mode active</div>
+          <div id="notice-sub" style="font-size:11px;color:var(--ink-muted);margin-top:2px;">Tap the heart to set up Supabase sync or Her/Him.</div>
         </div>
         <button id="notice-open-btn" class="pill-btn" type="button">Setup</button>
       </div>
 
       <!-- TAB 1: PHOTOS -->
       <section id="panel-photos" class="tab-panel" aria-label="Photos">
-        <h2 id="photos-heading" class="section-heading">Photos of Our Day</h2>
+        <h2 class="section-heading">Photos of our Day</h2>
 
         <div class="upload-card">
           <div class="upload-row">
@@ -1028,27 +1040,26 @@
               <i data-lucide="camera" style="width:20px;height:20px;"></i>
             </label>
             <input id="photo-input" type="file" accept="image/*" style="display:none;" />
-            <input id="photo-caption" class="field-input" type="text" maxlength="100" placeholder="Add a little note..." />
+            <input id="photo-caption" class="field-input" type="text" maxlength="120" placeholder="Add a little caption..." />
           </div>
 
           <div id="photo-preview" class="preview-strip">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img id="photo-thumb" class="preview-thumb" alt="Selected photo preview" />
-              <span style="font-size:12px;font-weight:600;color:var(--ink);">Compressed &amp; ready</span>
+              <img id="photo-thumb" class="preview-thumb" alt="Selected preview" />
+              <span style="font-size:12px;font-weight:600;">Ready to share</span>
             </div>
             <div style="display:flex;gap:6px;">
-              <button id="cancel-upload-btn" class="pill-btn" style="background:var(--white);" type="button">Cancel</button>
-              <button id="confirm-upload-btn" class="pill-btn" type="button">Share</button>
+              <button id="cancel-upload-btn" class="pill-btn secondary" type="button">Cancel</button>
+              <button id="confirm-upload-btn" class="pill-btn" type="button">Share Photo</button>
             </div>
           </div>
-
           <div id="photo-feedback" class="feedback-line"></div>
         </div>
 
         <div id="photos-feed" class="polaroid-stack"></div>
       </section>
 
-      <!-- TAB 2: DISTANCE (LIVE GPS ONLY) -->
+      <!-- TAB 2: DISTANCE (Default Active, Live GPS Only) -->
       <section id="panel-distance" class="tab-panel is-active" aria-label="Distance">
         <div class="radar-stage" id="radar-stage">
           <div class="radar-ring ring-1"></div>
@@ -1063,20 +1074,18 @@
           </div>
 
           <div id="avatar-partner" class="radar-avatar partner">
-            <span id="partner-avatar-fallback" class="radar-avatar-text">Her</span>
+            <span id="partner-avatar-text" class="radar-avatar-text">Her</span>
             <span id="partner-avatar-tag" class="radar-tag">Her</span>
           </div>
         </div>
 
         <div class="distance-banner">
-          <div class="distance-metric-wrap">
-            <div class="distance-icon-badge">
-              <i data-lucide="locate-fixed" style="width:20px;height:20px;"></i>
-            </div>
-            <div>
-              <div id="distance-readout" class="distance-main">-- km</div>
-              <div id="distance-status" class="distance-sub">Waiting for live GPS on both phones</div>
-            </div>
+          <div class="distance-icon-badge">
+            <i data-lucide="radar" style="width:20px;height:20px;"></i>
+          </div>
+          <div>
+            <div id="distance-readout" class="distance-main">-- km</div>
+            <div id="distance-status" class="distance-sub">Waiting for partner GPS...</div>
           </div>
         </div>
 
@@ -1090,7 +1099,7 @@
           <div class="coords-grid">
             <div class="coord-mini">
               <div class="coord-mini-label">Me</div>
-              <div id="me-coords" class="coord-mini-val">Locating…</div>
+              <div id="me-coords" class="coord-mini-val">Not located yet</div>
             </div>
             <div class="coord-mini">
               <div id="partner-coord-label" class="coord-mini-label">Her</div>
@@ -1101,7 +1110,7 @@
 
         <button id="refresh-gps-btn" class="gps-btn" type="button">
           <i data-lucide="refresh-cw" style="width:17px;height:17px;"></i>
-          <span>Refresh Live GPS</span>
+          <span>Refresh GPS</span>
         </button>
         <div id="gps-feedback" class="feedback-line"></div>
       </section>
@@ -1109,47 +1118,47 @@
       <!-- TAB 3: LISTS -->
       <section id="panel-lists" class="tab-panel" aria-label="Lists">
         <div class="lists-bar-wrap">
-          <div id="lists-pills" class="lists-pills" role="tablist" aria-label="Lists"></div>
-          <button id="new-list-btn" class="add-list-pill-btn" type="button" title="Create new list" aria-label="Create new list">
+          <div id="lists-pills" class="lists-pills" role="tablist" aria-label="Shared lists"></div>
+          <button id="new-list-btn" class="add-list-pill-btn" type="button" title="Add custom list" aria-label="Add custom list">
             <i data-lucide="plus" style="width:18px;height:18px;"></i>
           </button>
         </div>
 
         <form id="list-meta-form" class="list-inline-form">
-          <input id="list-meta-input" class="field-input" type="text" maxlength="32" required placeholder="List name..." />
-          <button class="pill-btn" type="submit" id="list-meta-submit">Save</button>
-          <button class="pill-btn" style="background:var(--white);" type="button" id="list-meta-cancel">Cancel</button>
+          <input id="list-meta-input" class="field-input" type="text" maxlength="32" required placeholder="List title..." />
+          <button id="list-meta-submit" class="pill-btn" type="submit">Save</button>
+          <button id="list-meta-cancel" class="pill-btn secondary" type="button">Cancel</button>
         </form>
 
+        <div class="list-meta-bar">
+          <div class="list-head-left">
+            <h2 id="list-heading" class="list-heading-title">Date Ideas</h2>
+            <button id="edit-list-btn" class="icon-mini-btn" type="button" title="Rename list" aria-label="Rename list">
+              <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+            </button>
+            <button id="delete-list-btn" class="icon-mini-btn" type="button" title="Delete custom list" aria-label="Delete custom list" style="display:none;">
+              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+            </button>
+          </div>
+          <span id="list-count" class="list-count">0 / 0 done</span>
+        </div>
+
         <form id="list-form" class="list-form">
-          <input id="list-title-input" class="field-input" type="text" required placeholder="Add an item..." />
+          <input id="list-title-input" class="field-input" type="text" required placeholder="Add an idea..." />
           <div class="list-form-row">
-            <input id="list-note-input" class="field-input" type="text" maxlength="80" placeholder="Optional note" />
+            <input id="list-note-input" class="field-input" type="text" maxlength="100" placeholder="Optional note" />
             <button class="pill-btn" type="submit">+ Add</button>
           </div>
           <div id="list-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
         </form>
 
-        <div class="list-meta-bar">
-          <div class="list-head-actions">
-            <span id="list-heading">Date Ideas</span>
-            <button id="edit-list-btn" class="icon-mini-btn" type="button" title="Rename list" aria-label="Rename active list">
-              <i data-lucide="pencil" style="width:13px;height:13px;"></i>
-            </button>
-            <button id="delete-list-btn" class="icon-mini-btn" type="button" title="Delete custom list" aria-label="Delete active custom list" style="display:none;">
-              <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
-            </button>
-          </div>
-          <span id="list-count">0 / 0 done</span>
-        </div>
-
         <div id="list-items" class="list-items"></div>
       </section>
     </main>
 
-    <!-- Floating Bottom Dock in #A6B1E1 -->
+    <!-- Floating Bottom Capsule Dock -->
     <div class="dock-wrap">
-      <nav class="dock" aria-label="Primary navigation">
+      <nav class="dock" aria-label="Bottom navigation">
         <div id="dock-thumb" class="dock-thumb" style="transform: translateX(100%);"></div>
 
         <button class="dock-btn" data-tab="photos" type="button">
@@ -1158,7 +1167,7 @@
         </button>
 
         <button class="dock-btn is-active" data-tab="distance" type="button">
-          <i data-lucide="map-pin" style="width:19px;height:19px;"></i>
+          <i data-lucide="radar" style="width:19px;height:19px;"></i>
           <span>Distance</span>
         </button>
 
@@ -1170,71 +1179,98 @@
     </div>
   </div>
 
-  <!-- Settings / Account / SQL Modal -->
+  <!-- Settings / Sync Modal -->
   <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h2 id="modal-heading" class="modal-title">Settings</h2>
+        <h2 id="modal-heading" class="modal-title">Settings &amp; Sync</h2>
         <button id="close-settings-btn" class="heart-btn" style="width:36px;height:36px;" type="button" aria-label="Close settings">
           <i data-lucide="x" style="width:18px;height:18px;"></i>
         </button>
       </div>
 
       <div class="modal-body">
+        <!-- Her / Him Toggle -->
         <div>
-          <div style="font-weight:700;margin-bottom:6px;">Partner Label Mode</div>
+          <div class="modal-section-label">Partner Label Mode</div>
           <div class="mode-switch">
             <button id="mode-her-btn" class="mode-option is-selected" type="button">Her</button>
             <button id="mode-him-btn" class="mode-option" type="button">Him</button>
           </div>
         </div>
 
+        <!-- Custom Avatars -->
+        <div>
+          <div class="modal-section-label">Radar Avatars (Saved Locally)</div>
+          <div class="avatar-pickers">
+            <div class="avatar-picker-card">
+              <div id="preview-avatar-me" class="avatar-preview-circle">Me</div>
+              <label for="input-avatar-me" class="pill-btn secondary" style="padding:5px 10px;font-size:11px;">Upload Me</label>
+              <input id="input-avatar-me" type="file" accept="image/*" style="display:none;" />
+            </div>
+            <div class="avatar-picker-card">
+              <div id="preview-avatar-partner" class="avatar-preview-circle">Her</div>
+              <label for="input-avatar-partner" id="label-avatar-partner" class="pill-btn secondary" style="padding:5px 10px;font-size:11px;">Upload Her</label>
+              <input id="input-avatar-partner" type="file" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Supabase Connection -->
         <form id="config-form" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-weight:700;">Supabase Project</div>
+          <div class="modal-section-label" style="margin-bottom:0;">Supabase Connection</div>
           <input id="cfg-url" class="field-input" type="url" required placeholder="https://xxxx.supabase.co" />
-          <input id="cfg-key" class="field-input" type="text" required placeholder="Anon / publishable key" />
+          <input id="cfg-key" class="field-input" type="text" required placeholder="Anon / Publishable Key" />
           <div style="display:flex;gap:8px;">
             <button class="pill-btn" style="flex:1;" type="submit">Save Config</button>
-            <button id="clear-cfg-btn" class="pill-btn" style="background:var(--white);" type="button">Clear</button>
+            <button id="clear-cfg-btn" class="pill-btn secondary" type="button">Clear</button>
           </div>
           <div id="cfg-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
         </form>
 
+        <!-- Supabase Auth -->
         <div id="auth-signed-out">
           <form id="login-form" style="display:flex;flex-direction:column;gap:8px;">
-            <div style="font-weight:700;">Couple Sign In</div>
+            <div class="modal-section-label" style="margin-bottom:0;">Supabase Auth</div>
             <input id="login-email" class="field-input" type="email" required placeholder="you@example.com" />
             <input id="login-password" class="field-input" type="password" required placeholder="Password" />
-            <button class="pill-btn" type="submit">Sign In</button>
+            <button class="pill-btn dark" type="submit">Sign In</button>
             <div id="auth-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
           </form>
         </div>
 
         <div id="auth-signed-in" style="display:none;background:var(--white);border:2px solid var(--ink);border-radius:18px;padding:12px;">
           <div style="font-size:11px;color:var(--ink-muted);">Signed in as</div>
-          <div id="signed-in-email" style="font-weight:700;margin:2px 0 10px 0;"></div>
-          <button id="sign-out-btn" class="pill-btn" style="width:100%;background:var(--soft);" type="button">Sign Out</button>
+          <div id="signed-in-email" style="font-weight:700;margin:2px 0 10px 0;word-break:break-all;"></div>
+          <button id="sign-out-btn" class="pill-btn secondary" style="width:100%;" type="button">Sign Out</button>
         </div>
 
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-weight:700;">SQL &amp; Private Bucket Setup</span>
+        <!-- Collapsible SQL Setup -->
+        <details class="sql-details">
+          <summary>
+            <span>SQL Setup Snippet (RLS + Private Bucket)</span>
             <button id="copy-sql-btn" class="pill-btn" style="padding:4px 10px;font-size:11px;" type="button">Copy SQL</button>
-          </div>
-          <pre id="sql-template" class="sql-box">create table if not exists public.locations (
+          </summary>
+          <pre id="sql-template" class="sql-box">-- 1. Create tables (no CHECK constraint on category)
+create table if not exists public.locations (
   user_id uuid primary key references auth.users(id) on delete cascade,
   latitude double precision not null,
-create table if not exists public.lists (
+  longitude double precision not null,
+  accuracy double precision,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.photos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  title text not null,
+  storage_path text not null,
+  caption text default '',
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.list_items (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  -- No CHECK constraint so custom list slugs/names sync seamlessly
   category text not null,
   title text not null,
   note text default '',
@@ -1242,12 +1278,12 @@ create table if not exists public.list_items (
   created_at timestamptz not null default now()
 );
 
--- If your table already existed with the old check constraint, run:
+-- If upgrading an existing table with an old constraint:
 -- alter table public.list_items drop constraint if exists list_items_category_check;
 
+-- 2. Enable RLS & restrict to your 2 Auth User UUIDs
 alter table public.locations enable row level security;
 alter table public.photos enable row level security;
-alter table public.lists enable row level security;
 alter table public.list_items enable row level security;
 
 create policy "Couple locations" on public.locations
@@ -1260,46 +1296,48 @@ for all to authenticated
 using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
 with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
 
-create policy "Couple custom lists" on public.lists
-for all to authenticated
-using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
-
 create policy "Couple lists" on public.list_items
 for all to authenticated
 using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
 with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
-  <!-- Inline Modal for Creating / Renaming Custom Lists -->
-  <div id="list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="list-modal-title">
-    <div class="modal-sheet" style="max-width:360px;">
-      <div class="modal-head">
-        <h2 id="list-modal-title" class="modal-title">New List</h2>
-        <button id="close-list-modal-btn" class="heart-btn" style="width:34px;height:34px;" type="button" aria-label="Close list modal">
-          <i data-lucide="x" style="width:16px;height:16px;"></i>
-        </button>
+
+-- 3. Private Storage Bucket: create 'couple-photos' with Public = OFF
+create policy "Couple read photos" on storage.objects
+for select to authenticated
+using (
+  bucket_id = 'couple-photos'
+  and auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid)
+);
+
+create policy "Couple manage photos" on storage.objects
+for all to authenticated
+using (
+  bucket_id = 'couple-photos'
+  and auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid)
+)
+with check (
+  bucket_id = 'couple-photos'
+  and auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid)
+);</pre>
+        </details>
       </div>
-      <form id="list-name-form" class="modal-body">
-        <input id="list-name-input" class="field-input" type="text" maxlength="40" required placeholder="e.g. Restaurants, Trips, Bucket List" />
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button id="cancel-list-modal-btn" class="pill-btn" style="background:var(--white);" type="button">Cancel</button>
-          <button id="save-list-modal-btn" class="pill-btn" type="submit">Save List</button>
-        </div>
-      </form>
     </div>
   </div>
 
   <script>
-    (() => {
-      const STORAGE_CFG = 'her_v2_supabase_cfg';
-      const STORAGE_MODE = 'her_v2_partner_mode';
-      const STORAGE_LOCAL = 'her_v2_local_cache';
-      const STORAGE_LISTS_DEF = 'her_v2_custom_lists';
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_CFG = 'her_v2_cfg';
+      const STORAGE_MODE = 'her_v2_mode';
+      const STORAGE_AVATARS = 'her_v2_avatars';
+      const STORAGE_LISTS = 'her_v2_lists';
+      const STORAGE_ITEMS = 'her_v2_items';
+      const STORAGE_PHOTOS = 'her_v2_photos';
       const BUCKET = 'couple-photos';
 
       const TABS = ['photos', 'distance', 'lists'];
       const DEFAULT_LISTS = [
-        { id: 'date-ideas', title: 'Date Ideas', isDefault: true },
-        { id: 'movies-series', title: 'Movies & Series', isDefault: true }
+        { id: 'dates', title: 'Date Ideas', isDefault: true },
+        { id: 'movies_series', title: 'Movies & Series', isDefault: true }
       ];
 
       let supabaseClient = null;
@@ -1308,88 +1346,66 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
       let watchId = null;
 
       let partnerMode = localStorage.getItem(STORAGE_MODE) === 'him' ? 'him' : 'her';
-      let activeTab = 'distance';
-      let listsDef = loadListsDef();
-      let activeCat = listsDef[0]?.id || 'date-ideas';
+      let avatars = readJSON(STORAGE_AVATARS, { me: '', partner: '' });
+      let lists = normalizeLists(readJSON(STORAGE_LISTS, null));
+      let activeListId = lists[0].id;
       let listMetaMode = null; // 'create' | 'rename' | null
+
+      let listItems = readJSON(STORAGE_ITEMS, []);
+      let photos = readJSON(STORAGE_PHOTOS, []);
       let pendingPhotoDataUrl = null;
 
       let myLoc = null;
       let partnerLoc = null;
-      let photos = [];
-      let listItems = [];
 
-      function loadListsDef() {
+      function readJSON(key, fallback) {
         try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_LISTS_DEF));
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
         } catch {}
-        return DEFAULT_LISTS.map(l => ({ ...l }));
       }
 
-      function saveListsDef() {
-        try { localStorage.setItem(STORAGE_LISTS_DEF, JSON.stringify(listsDef)); } catch {}
+      function normalizeLists(arr) {
+        if (!Array.isArray(arr) || !arr.length) {
+          return DEFAULT_LISTS.map(l => ({ ...l }));
+        }
+        return arr;
       }
 
-      function slugifyListId(name) {
+      function normalizeCategory(cat) {
+        if (cat === 'date-ideas' || cat === 'dates') return 'dates';
+        if (cat === 'movies' || cat === 'series' || cat === 'movies-series' || cat === 'movies_series') {
+          return 'movies_series';
+        }
+        return cat || 'dates';
+      }
+
+      function slugify(name) {
         const base = String(name || 'list')
           .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '')
+          .replace(/[^a-z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '')
           .slice(0, 28) || 'list';
         let id = base;
         let n = 2;
-        while (listsDef.some(l => l.id === id)) {
-          id = `${base}-${n++}`;
+        while (lists.some(l => l.id === id)) {
+          id = `${base}_${n++}`;
         }
         return id;
       }
 
-      function normalizeCategory(cat) {
-        if (cat === 'dates') return 'date-ideas';
-        if (cat === 'movies' || cat === 'series') return 'movies-series';
-        return cat || 'date-ideas';
-      }
-
-      function ensureListsFromItems() {
-        let changed = false;
-        listItems.forEach(item => {
-          const cid = normalizeCategory(item.category);
-          item.category = cid;
-          if (!listsDef.some(l => l.id === cid)) {
-            const label = cid.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-            listsDef.push({ id: cid, title: label, isDefault: false });
-            changed = true;
-          }
-        });
-        if (changed) saveListsDef();
-      }
-
-      function saveCfg(cfg) {
-        localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
-      }
-
-      function loadLocalCache() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_LOCAL)) || {};
-          return {
-            lists: Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : [...DEFAULT_LISTS],
-            items: Array.isArray(parsed.items) ? parsed.items : [],
-            photos: Array.isArray(parsed.photos) ? parsed.photos : []
-          };
-        } catch {
-          return { lists: [...DEFAULT_LISTS], items: [], photos: [] };
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
         }
-      }
-
-      function saveLocalCache() {
-        try {
-          localStorage.setItem(STORAGE_LOCAL, JSON.stringify({
-            lists: lists.slice(0, 40),
-            items: listItems.slice(0, 120),
-            photos: photos.slice(0, 12).map(p => ({ ...p, url: p.localOnly ? p.url : '' }))
-          }));
-        } catch {}
       }
 
       function esc(v) {
@@ -1410,7 +1426,8 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         const toRad = d => d * Math.PI / 180;
         const dLat = toRad(lat2 - lat1);
         const dLon = toRad(lon2 - lon1);
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        const a = Math.sin(dLat / 2) ** 2 +
+                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       }
 
@@ -1422,322 +1439,7 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
       }
 
-      function applyPartnerModeUI() {
-        const label = partnerMode === 'him' ? 'Him' : 'Her';
-        document.title = label;
-        document.getElementById('app-title').textContent = label;
-        document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', label);
-        document.getElementById('partner-avatar-fallback').textContent = label;
-        document.getElementById('partner-avatar-tag').textContent = label;
-        document.getElementById('partner-location-title').textContent = `${label} Location`;
-        document.getElementById('partner-coord-label').textContent = label;
-        document.getElementById('mode-her-btn').classList.toggle('is-selected', partnerMode === 'her');
-        document.getElementById('mode-him-btn').classList.toggle('is-selected', partnerMode === 'him');
-      }
-
-      function updateSyncUI() {
-        const pill = document.getElementById('sync-pill');
-        const label = document.getElementById('sync-label');
-        const notice = document.getElementById('setup-notice');
-        const noticeTitle = document.getElementById('notice-title');
-        const noticeSub = document.getElementById('notice-sub');
-        const cfg = loadCfg();
-
-        if (supabaseClient && currentUser) {
-          pill.classList.add('is-live');
-          label.textContent = 'Synced';
-          notice.style.display = 'none';
-          document.getElementById('auth-signed-out').style.display = 'none';
-          document.getElementById('auth-signed-in').style.display = 'block';
-          document.getElementById('signed-in-email').textContent = currentUser.email || currentUser.id;
-        } else {
-          pill.classList.remove('is-live');
-          label.textContent = cfg.url ? 'Signed out' : 'Local';
-          notice.style.display = 'flex';
-          noticeTitle.textContent = cfg.url ? 'Sign in to sync' : 'Local fallback active';
-          noticeSub.textContent = cfg.url
-            ? 'Open Settings to sign in with your couple account.'
-            : 'Lists & photos stay local until Supabase is connected.';
-          document.getElementById('auth-signed-out').style.display = 'block';
-          document.getElementById('auth-signed-in').style.display = 'none';
-        }
-      }
-
-      function switchTab(tab) {
-        activeTab = tab;
-        const idx = Math.max(0, TABS.indexOf(tab));
-        document.getElementById('dock-thumb').style.transform = `translateX(${idx * 100}%)`;
-        document.querySelectorAll('.dock-btn').forEach(btn => {
-          btn.classList.toggle('is-active', btn.dataset.tab === tab);
-        });
-        document.querySelectorAll('.tab-panel').forEach(panel => {
-          panel.classList.toggle('is-active', panel.id === `panel-${tab}`);
-        });
-      }
-
-      function renderRadar() {
-        const meEl = document.getElementById('me-coords');
-        const partnerEl = document.getElementById('partner-coords');
-        const readout = document.getElementById('distance-readout');
-        const status = document.getElementById('distance-status');
-        const timeEl = document.getElementById('partner-location-time');
-        const accEl = document.getElementById('partner-accuracy');
-        const avatarP = document.getElementById('avatar-partner');
-        const line = document.getElementById('radar-connector');
-
-        meEl.textContent = myLoc ? `${myLoc.latitude.toFixed(4)}, ${myLoc.longitude.toFixed(4)}` : 'Locating…';
-
-        if (!partnerLoc) {
-          partnerEl.textContent = 'Waiting…';
-          timeEl.textContent = 'No partner fix yet';
-          accEl.textContent = '—';
-          avatarP.style.display = 'none';
-          line.style.display = 'none';
-          readout.textContent = '-- km';
-          status.textContent = myLoc ? 'Waiting for partner GPS' : 'Waiting for live GPS on both phones';
-          return;
-        }
-
-        partnerEl.textContent = `${partnerLoc.latitude.toFixed(4)}, ${partnerLoc.longitude.toFixed(4)}`;
-        timeEl.textContent = `Updated at ${fmtTime(partnerLoc.updated_at)}`;
-        accEl.textContent = partnerLoc.accuracy != null ? `±${Math.round(partnerLoc.accuracy)} m` : '';
-
-        if (!myLoc) {
-          readout.textContent = '-- km';
-          status.textContent = 'Enable GPS on your phone to compute distance';
-          avatarP.style.display = 'none';
-          line.style.display = 'none';
-          return;
-        }
-
-        const km = haversineKm(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude);
-        readout.textContent = km < 1 ? `${Math.max(1, Math.round(km * 1000))} m` : `${km.toFixed(1)} km`;
-        status.textContent = km < 0.1 ? 'Right next to each other' : 'Live Haversine distance';
-
-        const stage = document.getElementById('radar-stage');
-        const size = stage.clientWidth || 320;
-        const center = size / 2;
-        const maxRadius = size * 0.41;
-        const norm = Math.min(1, Math.log10(km * 10 + 1) / Math.log10(5001));
-        const r = Math.max(size * 0.18, norm * maxRadius);
-        const rad = (bearingDeg(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude) - 90) * Math.PI / 180;
-        const px = center + Math.cos(rad) * r;
-        const py = center + Math.sin(rad) * r;
-
-        avatarP.style.display = 'flex';
-        avatarP.style.left = `${px}px`;
-        avatarP.style.top = `${py}px`;
-
-        const angle = Math.atan2(py - center, px - center) * 180 / Math.PI;
-        line.style.display = 'block';
-        line.style.width = `${r}px`;
-        line.style.transform = `rotate(${angle}deg)`;
-      }
-
-      function renderPhotos() {
-        const feed = document.getElementById('photos-feed');
-        if (!photos.length) {
-          feed.innerHTML = '<div class="empty-card">No daily photos yet. Tap the camera above to share one.</div>';
-          return;
-        }
-
-        const partnerLabel = partnerMode === 'him' ? 'Him' : 'Her';
-        feed.innerHTML = photos.map(p => {
-          const isMe = currentUser ? p.user_id === currentUser.id : true;
-          const badge = isMe ? 'Me' : partnerLabel;
-          return `
-            <article class="polaroid">
-              <div class="polaroid-tape"></div>
-              <div class="polaroid-frame">
-                <span class="polaroid-badge">${esc(badge)}</span>
-                ${p.url
-                  ? `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Daily photo')}" />`
-                  : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:12px;color:var(--ink-muted);">Private photo (sign in)</div>`}
-              </div>
-              <div class="polaroid-footer">
-                <div class="polaroid-caption">${esc(p.caption || 'Today')}</div>
-                <div class="polaroid-time">${esc(fmtTime(p.created_at))}</div>
-              </div>
-            </article>
-          `;
-        }).join('');
-      }
-
-      function renderLists() {
-        ensureListsFromItems();
-        if (!listsDef.some(l => l.id === activeCat)) {
-          activeCat = listsDef[0]?.id || 'date-ideas';
-        }
-        const activeList = listsDef.find(l => l.id === activeCat) || DEFAULT_LISTS[0];
-
-        const pillsEl = document.getElementById('lists-pills');
-        pillsEl.innerHTML = listsDef.map(l => `
-          <button class="list-pill ${l.id === activeCat ? 'is-active' : ''}" data-cat="${esc(l.id)}" type="button" role="tab" aria-selected="${l.id === activeCat}">
-            ${esc(l.title)}
-          </button>
-        `).join('');
-
-        pillsEl.querySelectorAll('.list-pill').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeCat = btn.dataset.cat;
-            closeListMetaForm();
-            renderLists();
-          });
-        });
-
-        document.getElementById('list-title-input').placeholder = `Add to ${activeList.title}...`;
-        document.getElementById('list-heading').textContent = activeList.title;
-        document.getElementById('delete-list-btn').style.display = activeList.isDefault ? 'none' : 'grid';
-
-        const filtered = listItems
-          .filter(item => normalizeCategory(item.category) === activeCat)
-          .sort((a, b) => Number(a.done) - Number(b.done));
-        const doneCount = filtered.filter(i => i.done).length;
-        document.getElementById('list-count').textContent = `${doneCount} / ${filtered.length} done`;
-
-        const container = document.getElementById('list-items');
-        if (!filtered.length) {
-          container.innerHTML = `<div class="empty-card">Nothing in ${esc(activeList.title)} yet.</div>`;
-          lucide.createIcons();
-          return;
-        }
-
-        container.innerHTML = filtered.map(item => `
-          <div class="list-row ${item.done ? 'is-done' : ''}">
-            <button class="check-btn ${item.done ? 'is-checked' : ''}" data-toggle="${esc(item.id)}" type="button" aria-label="Toggle item">
-              ${item.done ? '✓' : ''}
-            </button>
-            <div style="flex:1;min-width:0;">
-              <div class="list-title">${esc(item.title)}</div>
-              ${item.note ? `<div class="list-note">${esc(item.note)}</div>` : ''}
-            </div>
-            <button class="del-btn" data-del="${esc(item.id)}" type="button" aria-label="Delete item">
-              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
-            </button>
-          </div>
-        `).join('');
-
-        lucide.createIcons();
-
-        container.querySelectorAll('[data-toggle]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const id = btn.dataset.toggle;
-            const target = listItems.find(i => String(i.id) === String(id));
-            if (!target) return;
-            target.done = !target.done;
-            renderLists();
-            saveLocalCache();
-            if (supabaseClient && currentUser && hasRemoteListsTable) {
-              await supabaseClient.from('list_items').update({ done: target.done }).eq('id', id);
-            }
-          });
-        });
-
-        container.querySelectorAll('[data-del]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const id = btn.dataset.del;
-            listItems = listItems.filter(i => String(i.id) !== String(id));
-            renderLists();
-            saveLocalCache();
-            if (supabaseClient && currentUser && hasRemoteListsTable) {
-              await supabaseClient.from('list_items').delete().eq('id', id);
-            }
-          });
-        });
-      }
-
-      const listModal = document.getElementById('list-modal');
-      function openListModal(mode) {
-        listModalMode = mode;
-        const activeList = lists.find(l => String(l.id) === String(activeListId));
-        document.getElementById('list-modal-title').textContent = mode === 'rename' ? 'Rename List' : 'New List';
-        document.getElementById('save-list-modal-btn').textContent = mode === 'rename' ? 'Save Name' : 'Create List';
-        document.getElementById('list-name-input').value = mode === 'rename' && activeList ? activeList.title : '';
-        listModal.classList.add('is-open');
-        setTimeout(() => document.getElementById('list-name-input').focus(), 50);
-      }
-
-      function closeListModal() {
-        listModal.classList.remove('is-open');
-      }
-
-      document.getElementById('close-list-modal-btn').addEventListener('click', closeListModal);
-      document.getElementById('cancel-list-modal-btn').addEventListener('click', closeListModal);
-      listModal.addEventListener('click', e => { if (e.target === listModal) closeListModal(); });
-
-      document.getElementById('rename-list-btn').addEventListener('click', () => {
-        openListModal('rename');
-      });
-
-      document.getElementById('delete-list-btn').addEventListener('click', async () => {
-        if (lists.length <= 1) return;
-        const targetId = activeListId;
-        lists = lists.filter(l => String(l.id) !== String(targetId));
-        listItems = listItems.filter(i => String(i.list_id || i.category) !== String(targetId));
-        activeListId = lists[0].id;
-        saveLocalCache();
-        renderLists();
-        if (supabaseClient && currentUser && hasRemoteListsTable) {
-          await supabaseClient.from('lists').delete().eq('id', targetId);
-        }
-      });
-
-      document.getElementById('list-name-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const title = document.getElementById('list-name-input').value.trim();
-        if (!title) return;
-
-        if (listModalMode === 'rename') {
-          const target = lists.find(l => String(l.id) === String(activeListId));
-          if (target) {
-            target.title = title;
-            saveLocalCache();
-            renderLists();
-            if (supabaseClient && currentUser && hasRemoteListsTable) {
-              await supabaseClient.from('lists').update({ title }).eq('id', target.id);
-            }
-          }
-        } else {
-          if (supabaseClient && currentUser && hasRemoteListsTable) {
-            const { data, error } = await supabaseClient
-              .from('lists')
-              .insert({ user_id: currentUser.id, title })
-              .select()
-              .single();
-            if (!error && data) {
-              lists.push({ id: data.id, title: data.title });
-              activeListId = data.id;
-            } else {
-              const localId = `list-${Date.now()}`;
-              lists.push({ id: localId, title });
-              activeListId = localId;
-            }
-          } else {
-            const localId = `list-${Date.now()}`;
-            lists.push({ id: localId, title });
-            activeListId = localId;
-          }
-          saveLocalCache();
-          renderLists();
-        }
-        closeListModal();
-      });
-        });
-
-        container.querySelectorAll('[data-del]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const id = btn.dataset.del;
-            listItems = listItems.filter(i => String(i.id) !== String(id));
-            renderLists();
-            saveLocalCache();
-            if (supabaseClient && currentUser) {
-              await supabaseClient.from('list_items').delete().eq('id', id);
-            }
-          });
-        });
-      }
-
-      async function compressImage(file, maxWidth = 960, quality = 0.74) {
+      function compressImage(file, maxWidth = 1000, quality = 0.78) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => {
@@ -1763,6 +1465,332 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         });
       }
 
+      /* UI RENDERERS */
+      function applyPartnerModeUI() {
+        const label = partnerMode === 'him' ? 'Him' : 'Her';
+        document.title = label;
+        document.getElementById('app-title').textContent = label;
+        const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (metaTitle) metaTitle.setAttribute('content', label);
+
+        document.getElementById('partner-avatar-text').textContent = label;
+        document.getElementById('partner-avatar-tag').textContent = label;
+        document.getElementById('partner-location-title').textContent = `${label} Location`;
+        document.getElementById('partner-coord-label').textContent = label;
+        document.getElementById('label-avatar-partner').textContent = `Upload ${label}`;
+
+        document.getElementById('mode-her-btn').classList.toggle('is-selected', partnerMode === 'her');
+        document.getElementById('mode-him-btn').classList.toggle('is-selected', partnerMode === 'him');
+        renderAvatars();
+      }
+
+      function renderAvatars() {
+        const label = partnerMode === 'him' ? 'Him' : 'Her';
+        const meNode = document.getElementById('avatar-me');
+        const pNode = document.getElementById('avatar-partner');
+        const prevMe = document.getElementById('preview-avatar-me');
+        const prevP = document.getElementById('preview-avatar-partner');
+
+        meNode.querySelectorAll('img').forEach(el => el.remove());
+        pNode.querySelectorAll('img').forEach(el => el.remove());
+
+        if (avatars.me) {
+          const img = document.createElement('img');
+          img.src = avatars.me;
+          img.alt = 'Me';
+          meNode.prepend(img);
+          meNode.classList.add('has-photo');
+          prevMe.innerHTML = `<img src="${esc(avatars.me)}" alt="Me" />`;
+        } else {
+          meNode.classList.remove('has-photo');
+          prevMe.textContent = 'Me';
+        }
+
+        if (avatars.partner) {
+          const img = document.createElement('img');
+          img.src = avatars.partner;
+          img.alt = label;
+          pNode.prepend(img);
+          pNode.classList.add('has-photo');
+          prevP.innerHTML = `<img src="${esc(avatars.partner)}" alt="${esc(label)}" />`;
+        } else {
+          pNode.classList.remove('has-photo');
+          prevP.textContent = label;
+        }
+      }
+
+      function updateSyncUI() {
+        const cfg = readJSON(STORAGE_CFG, { url: '', key: '' });
+        const pill = document.getElementById('sync-pill');
+        const label = document.getElementById('sync-label');
+        const notice = document.getElementById('setup-notice');
+
+        if (supabaseClient && currentUser) {
+          pill.classList.add('is-live');
+          label.textContent = 'Synced';
+          notice.style.display = 'none';
+          document.getElementById('auth-signed-out').style.display = 'none';
+          document.getElementById('auth-signed-in').style.display = 'block';
+          document.getElementById('signed-in-email').textContent = currentUser.email || currentUser.id;
+        } else {
+          pill.classList.remove('is-live');
+          label.textContent = cfg.url ? 'Signed out' : 'Local';
+          notice.style.display = 'flex';
+          document.getElementById('notice-title').textContent = cfg.url ? 'Sign in to sync' : 'Local mode active';
+          document.getElementById('notice-sub').textContent = cfg.url
+            ? 'Open the heart menu to sign in.'
+            : 'Tap the heart to set up Supabase sync or Her/Him.';
+          document.getElementById('auth-signed-out').style.display = 'block';
+          document.getElementById('auth-signed-in').style.display = 'none';
+        }
+      }
+
+      function switchTab(tab) {
+        const idx = Math.max(0, TABS.indexOf(tab));
+        document.getElementById('dock-thumb').style.transform = `translateX(${idx * 100}%)`;
+        document.querySelectorAll('.dock-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('is-active', panel.id === `panel-${tab}`);
+        });
+      }
+
+      function renderRadar() {
+        const meEl = document.getElementById('me-coords');
+        const partnerEl = document.getElementById('partner-coords');
+        const readout = document.getElementById('distance-readout');
+        const status = document.getElementById('distance-status');
+        const timeEl = document.getElementById('partner-location-time');
+        const accEl = document.getElementById('partner-accuracy');
+        const avatarP = document.getElementById('avatar-partner');
+        const line = document.getElementById('radar-connector');
+
+        meEl.textContent = myLoc ? `${myLoc.latitude.toFixed(4)}, ${myLoc.longitude.toFixed(4)}` : 'Not located yet';
+
+        if (!partnerLoc) {
+          partnerEl.textContent = 'Waiting…';
+          timeEl.textContent = 'No partner fix yet';
+          accEl.textContent = '—';
+          avatarP.classList.remove('is-live');
+          avatarP.style.left = '74%';
+          avatarP.style.top = '28%';
+          line.style.display = 'none';
+          readout.textContent = '-- km';
+          status.textContent = myLoc ? 'Waiting for partner GPS...' : 'Tap Refresh GPS to locate your phone';
+          return;
+        }
+
+        partnerEl.textContent = `${partnerLoc.latitude.toFixed(4)}, ${partnerLoc.longitude.toFixed(4)}`;
+        timeEl.textContent = `Updated at ${fmtTime(partnerLoc.updated_at)}`;
+        accEl.textContent = partnerLoc.accuracy != null ? `±${Math.round(partnerLoc.accuracy)} m` : '';
+        avatarP.classList.add('is-live');
+
+        if (!myLoc) {
+          readout.textContent = '-- km';
+          status.textContent = 'Tap Refresh GPS on your phone';
+          line.style.display = 'none';
+          return;
+        }
+
+        const km = haversineKm(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude);
+        readout.textContent = km < 1 ? `${Math.max(1, Math.round(km * 1000))} m away` : `${km.toFixed(1)} km away`;
+        status.textContent = km < 0.1 ? 'Right next to each other' : 'Live GPS distance';
+
+        const stage = document.getElementById('radar-stage');
+        const size = stage.clientWidth || 320;
+        const center = size / 2;
+        const maxRadius = size * 0.40;
+        const norm = Math.min(1, Math.log10(km * 10 + 1) / Math.log10(5001));
+        const r = Math.max(size * 0.18, norm * maxRadius);
+        const rad = (bearingDeg(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude) - 90) * Math.PI / 180;
+        const px = center + Math.cos(rad) * r;
+        const py = center + Math.sin(rad) * r;
+
+        avatarP.style.left = `${px}px`;
+        avatarP.style.top = `${py}px`;
+
+        const angle = Math.atan2(py - center, px - center) * 180 / Math.PI;
+        line.style.display = 'block';
+        line.style.width = `${r}px`;
+        line.style.transform = `rotate(${angle}deg)`;
+      }
+
+      function renderPhotos() {
+        const feed = document.getElementById('photos-feed');
+        if (!photos.length) {
+          feed.innerHTML = '<div class="empty-card">No daily photos yet. Tap the camera icon above to share one.</div>';
+          return;
+        }
+
+        const partnerLabel = partnerMode === 'him' ? 'His Photo' : 'Her Photo';
+        feed.innerHTML = photos.map(p => {
+          const isMe = currentUser ? p.user_id === currentUser.id : true;
+          const badge = isMe ? 'My Photo' : partnerLabel;
+          return `
+            <article class="polaroid">
+              <div class="polaroid-tape"></div>
+              <div class="polaroid-frame">
+                <span class="polaroid-badge">${esc(badge)}</span>
+                ${p.url
+                  ? `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Daily photo')}" />`
+                  : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:12px;color:var(--ink-muted);">Private photo (sign in)</div>`}
+              </div>
+              <div class="polaroid-footer">
+                <div class="polaroid-caption">${esc(p.caption || 'Today')}</div>
+                <div class="polaroid-right">
+                  <span class="polaroid-time">${esc(fmtTime(p.created_at))}</span>
+                  <button class="del-btn" data-del-photo="${esc(p.id)}" type="button" aria-label="Delete photo">
+                    <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        refreshIcons();
+
+        feed.querySelectorAll('[data-del-photo]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delPhoto;
+            const target = photos.find(p => String(p.id) === String(id));
+            if (!target) return;
+            photos = photos.filter(p => String(p.id) !== String(id));
+            writeJSON(STORAGE_PHOTOS, photos.filter(p => p.localOnly).slice(0, 12));
+            renderPhotos();
+            if (supabaseClient && currentUser && !target.localOnly) {
+              if (target.storage_path) {
+                await supabaseClient.storage.from(BUCKET).remove([target.storage_path]);
+              }
+              await supabaseClient.from('photos').delete().eq('id', id);
+            }
+          });
+        });
+      }
+
+      function ensureListsFromItems() {
+        let changed = false;
+        listItems.forEach(item => {
+          const cid = normalizeCategory(item.category);
+          item.category = cid;
+          if (!lists.some(l => l.id === cid)) {
+            lists.push({
+              id: cid,
+              title: cid.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+              isDefault: false
+            });
+            changed = true;
+          }
+        });
+        if (changed) writeJSON(STORAGE_LISTS, lists);
+      }
+
+      function renderLists() {
+        ensureListsFromItems();
+        if (!lists.some(l => l.id === activeListId)) {
+          activeListId = lists[0].id;
+        }
+        const activeList = lists.find(l => l.id === activeListId);
+
+        const pillsEl = document.getElementById('lists-pills');
+        pillsEl.innerHTML = lists.map(l => `
+          <button class="list-pill ${l.id === activeListId ? 'is-active' : ''}" data-list-id="${esc(l.id)}" type="button" role="tab" aria-selected="${l.id === activeListId}">
+            ${esc(l.title)}
+          </button>
+        `).join('');
+
+        pillsEl.querySelectorAll('.list-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeListId = btn.dataset.listId;
+            closeListMetaForm();
+            renderLists();
+          });
+        });
+
+        document.getElementById('list-heading').textContent = activeList.title;
+        document.getElementById('list-title-input').placeholder = `Add to ${activeList.title}...`;
+        document.getElementById('delete-list-btn').style.display = activeList.isDefault ? 'none' : 'grid';
+
+        const filtered = listItems
+          .filter(i => normalizeCategory(i.category) === activeListId)
+          .sort((a, b) => Number(a.done) - Number(b.done));
+        const doneCount = filtered.filter(i => i.done).length;
+        document.getElementById('list-count').textContent = `${doneCount} / ${filtered.length} done`;
+
+        const itemsEl = document.getElementById('list-items');
+        if (!filtered.length) {
+          itemsEl.innerHTML = `<div class="empty-card">Nothing in ${esc(activeList.title)} yet.</div>`;
+          refreshIcons();
+          return;
+        }
+
+        itemsEl.innerHTML = filtered.map(item => `
+          <div class="list-row ${item.done ? 'is-done' : ''}">
+            <button class="check-btn ${item.done ? 'is-checked' : ''}" data-toggle="${esc(item.id)}" type="button" aria-label="Toggle item">
+              ${item.done ? '✓' : ''}
+            </button>
+            <div style="flex:1;min-width:0;">
+              <div class="list-title">${esc(item.title)}</div>
+              ${item.note ? `<div class="list-note">${esc(item.note)}</div>` : ''}
+            </div>
+            <button class="del-btn" data-del="${esc(item.id)}" type="button" aria-label="Delete item">
+              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        `).join('');
+
+        refreshIcons();
+
+        itemsEl.querySelectorAll('[data-toggle]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.toggle;
+            const target = listItems.find(i => String(i.id) === String(id));
+            if (!target) return;
+            target.done = !target.done;
+            writeJSON(STORAGE_ITEMS, listItems);
+            renderLists();
+            if (supabaseClient && currentUser) {
+              await supabaseClient.from('list_items').update({ done: target.done }).eq('id', id);
+            }
+          });
+        });
+
+        itemsEl.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.del;
+            listItems = listItems.filter(i => String(i.id) !== String(id));
+            writeJSON(STORAGE_ITEMS, listItems);
+            renderLists();
+            if (supabaseClient && currentUser) {
+              await supabaseClient.from('list_items').delete().eq('id', id);
+            }
+          });
+        });
+      }
+
+      /* INLINE LIST CREATE / RENAME */
+      const listMetaForm = document.getElementById('list-meta-form');
+      const listMetaInput = document.getElementById('list-meta-input');
+      const listMetaSubmit = document.getElementById('list-meta-submit');
+
+      function openListMetaForm(mode) {
+        listMetaMode = mode;
+        const activeList = lists.find(l => l.id === activeListId);
+        listMetaInput.value = mode === 'rename' ? (activeList?.title || '') : '';
+        listMetaInput.placeholder = mode === 'rename' ? 'Rename list...' : 'New list name (e.g. Trips)';
+        listMetaSubmit.textContent = mode === 'rename' ? 'Rename' : 'Create';
+        listMetaForm.classList.add('is-open');
+        listMetaInput.focus();
+      }
+
+      function closeListMetaForm() {
+        listMetaMode = null;
+        listMetaForm.classList.remove('is-open');
+        listMetaInput.value = '';
+      }
+
+      /* SUPABASE SYNC */
       async function fetchLocations() {
         if (!supabaseClient || !currentUser) return;
         const { data } = await supabaseClient.from('locations').select('*');
@@ -1793,7 +1821,11 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
 
       async function fetchPhotos() {
         if (!supabaseClient || !currentUser) return;
-        const { data } = await supabaseClient.from('photos').select('*').order('created_at', { ascending: false }).limit(20);
+        const { data } = await supabaseClient
+          .from('photos')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(20);
         if (!Array.isArray(data)) return;
         photos = await Promise.all(data.map(async row => {
           let url = '';
@@ -1801,18 +1833,28 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
             const signed = await supabaseClient.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
             url = signed.data?.signedUrl || '';
           }
-          return { id: row.id, user_id: row.user_id, caption: row.caption || '', created_at: row.created_at, url };
+          return {
+            id: row.id,
+            user_id: row.user_id,
+            storage_path: row.storage_path,
+            caption: row.caption || '',
+            created_at: row.created_at,
+            url
+          };
         }));
         renderPhotos();
       }
 
       async function fetchLists() {
         if (!supabaseClient || !currentUser) return;
-        const { data } = await supabaseClient.from('list_items').select('*').order('created_at', { ascending: false });
+        const { data } = await supabaseClient
+          .from('list_items')
+          .select('*')
+          .order('created_at', { ascending: false });
         if (!Array.isArray(data)) return;
-        listItems = data.map(item => ({ ...item, category: normalizeCategory(item.category) }));
+        listItems = data.map(i => ({ ...i, category: normalizeCategory(i.category) }));
         ensureListsFromItems();
-        saveLocalCache();
+        writeJSON(STORAGE_ITEMS, listItems);
         renderLists();
       }
 
@@ -1824,8 +1866,8 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         supabaseClient = null;
         currentUser = null;
 
-        const cfg = loadCfg();
-        if (cfg.url && cfg.key && window.supabase?.createClient) {
+        const cfg = readJSON(STORAGE_CFG, { url: '', key: '' });
+        if (cfg.url && cfg.key && window.supabase && typeof window.supabase.createClient === 'function') {
           try {
             supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
             const { data } = await supabaseClient.auth.getSession();
@@ -1837,14 +1879,8 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
               if (currentUser) {
                 await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
                 await upsertMyLoc();
-                realtimeChannel = supabaseClient
-                  .channel('her-v2-sync')
-                  .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, fetchLocations)
-                  .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, fetchPhotos)
-                  .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, fetchLists)
-                  .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, fetchLists)
-                  .subscribe();
               } else {
+                photos = readJSON(STORAGE_PHOTOS, []);
                 renderPhotos();
                 renderLists();
               }
@@ -1856,20 +1892,20 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
                 .channel('her-v2-sync')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, fetchLocations)
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, fetchPhotos)
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, fetchLists)
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, fetchLists)
                 .subscribe();
             }
-          } catch (e) {
-            console.error(e);
+          } catch (err) {
+            console.error('Supabase init error:', err);
           }
         }
         updateSyncUI();
       }
 
-      function startLiveGps() {
+      /* LIVE GPS */
+      function startGpsWatch() {
         if (!navigator.geolocation) {
-          document.getElementById('gps-feedback').textContent = 'Geolocation not supported in this browser.';
+          document.getElementById('gps-feedback').textContent = 'Geolocation is not supported in this browser.';
           return;
         }
         if (watchId !== null) navigator.geolocation.clearWatch(watchId);
@@ -1887,129 +1923,91 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
           },
           err => {
             document.getElementById('gps-feedback').textContent =
-              err.code === 1 ? 'Location permission denied.' : 'Unable to lock GPS signal.';
+              err.code === 1 ? 'Location permission denied.' : 'Tap Refresh GPS to try again.';
           },
           { enableHighAccuracy: true, maximumAge: 15000, timeout: 15000 }
         );
       }
 
-      // Event wiring
+      /* EVENT WIRING */
       document.querySelectorAll('.dock-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      const listMetaForm = document.getElementById('list-meta-form');
-      const listMetaInput = document.getElementById('list-meta-input');
-      const listMetaSubmit = document.getElementById('list-meta-submit');
-
-      function openListMetaForm(mode) {
-        listMetaMode = mode;
-        const activeList = listsDef.find(l => l.id === activeCat);
-        listMetaInput.value = mode === 'rename' ? (activeList?.title || '') : '';
-        listMetaInput.placeholder = mode === 'rename' ? 'New list title...' : 'New list name (e.g. Travel)...';
-        listMetaSubmit.textContent = mode === 'rename' ? 'Rename' : 'Create';
-        listMetaForm.classList.add('is-open');
-        listMetaInput.focus();
-      }
-
-      function closeListMetaForm() {
-        listMetaMode = null;
-        listMetaForm.classList.remove('is-open');
-        listMetaInput.value = '';
-      }
-
-      document.getElementById('new-list-btn').addEventListener('click', () => openListMetaForm('create'));
-      document.getElementById('edit-list-btn').addEventListener('click', () => openListMetaForm('rename'));
-      document.getElementById('list-meta-cancel').addEventListener('click', closeListMetaForm);
-
-      listMetaForm.addEventListener('submit', e => {
-        e.preventDefault();
-        const title = listMetaInput.value.trim();
-        if (!title) return;
-        if (listMetaMode === 'create') {
-          const id = slugifyListId(title);
-          listsDef.push({ id, title, isDefault: false });
-          activeCat = id;
-        } else if (listMetaMode === 'rename') {
-          const target = listsDef.find(l => l.id === activeCat);
-          if (target) target.title = title;
-        }
-        saveListsDef();
-        closeListMetaForm();
-        renderLists();
-      });
-
-      document.getElementById('delete-list-btn').addEventListener('click', async () => {
-        const target = listsDef.find(l => l.id === activeCat);
-        if (!target || target.isDefault) return;
-        const toDeleteIds = listItems.filter(i => normalizeCategory(i.category) === target.id).map(i => i.id);
-        listsDef = listsDef.filter(l => l.id !== target.id);
-        listItems = listItems.filter(i => normalizeCategory(i.category) !== target.id);
-        activeCat = listsDef[0]?.id || 'date-ideas';
-        saveListsDef();
-        saveLocalCache();
-        closeListMetaForm();
-        renderLists();
-        if (supabaseClient && currentUser && toDeleteIds.length) {
-          await supabaseClient.from('list_items').delete().eq('category', target.id);
-        }
-      });
-
       const modal = document.getElementById('settings-modal');
-      function openModal() {
-        const cfg = loadCfg();
+      function openSettings() {
+        const cfg = readJSON(STORAGE_CFG, { url: '', key: '' });
         document.getElementById('cfg-url').value = cfg.url || '';
         document.getElementById('cfg-key').value = cfg.key || '';
         modal.classList.add('is-open');
       }
-      document.getElementById('open-settings-btn').addEventListener('click', openModal);
-      document.getElementById('notice-open-btn').addEventListener('click', openModal);
+      document.getElementById('open-settings-btn').addEventListener('click', openSettings);
+      document.getElementById('notice-open-btn').addEventListener('click', openSettings);
       document.getElementById('close-settings-btn').addEventListener('click', () => modal.classList.remove('is-open'));
-      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('is-open'); });
+      modal.addEventListener('click', e => {
+        if (e.target === modal) modal.classList.remove('is-open');
+      });
 
       document.getElementById('mode-her-btn').addEventListener('click', () => {
         partnerMode = 'her';
         localStorage.setItem(STORAGE_MODE, partnerMode);
         applyPartnerModeUI();
-        renderRadar();
         renderPhotos();
       });
       document.getElementById('mode-him-btn').addEventListener('click', () => {
         partnerMode = 'him';
         localStorage.setItem(STORAGE_MODE, partnerMode);
         applyPartnerModeUI();
-        renderRadar();
         renderPhotos();
+      });
+
+      document.getElementById('input-avatar-me').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        avatars.me = await compressImage(file, 240, 0.8);
+        writeJSON(STORAGE_AVATARS, avatars);
+        renderAvatars();
+      });
+      document.getElementById('input-avatar-partner').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        avatars.partner = await compressImage(file, 240, 0.8);
+        writeJSON(STORAGE_AVATARS, avatars);
+        renderAvatars();
       });
 
       document.getElementById('config-form').addEventListener('submit', async e => {
         e.preventDefault();
-        saveCfg({
+        writeJSON(STORAGE_CFG, {
           url: document.getElementById('cfg-url').value.trim(),
           key: document.getElementById('cfg-key').value.trim()
         });
-        document.getElementById('cfg-feedback').textContent = 'Saved. Now sign in below.';
+        document.getElementById('cfg-feedback').textContent = 'Config saved. Sign in below.';
         await initSupabase();
       });
 
       document.getElementById('clear-cfg-btn').addEventListener('click', async () => {
-        saveCfg({ url: '', key: '' });
+        writeJSON(STORAGE_CFG, { url: '', key: '' });
         document.getElementById('cfg-url').value = '';
         document.getElementById('cfg-key').value = '';
-        document.getElementById('cfg-feedback').textContent = 'Cleared.';
+        document.getElementById('cfg-feedback').textContent = 'Config cleared.';
         await initSupabase();
       });
 
       document.getElementById('login-form').addEventListener('submit', async e => {
         e.preventDefault();
         const fb = document.getElementById('auth-feedback');
-        if (!supabaseClient) { fb.textContent = 'Save Supabase config first.'; return; }
+        if (!supabaseClient) {
+          fb.textContent = 'Save Supabase Project URL and Key first.';
+          return;
+        }
         const { error } = await supabaseClient.auth.signInWithPassword({
           email: document.getElementById('login-email').value.trim(),
           password: document.getElementById('login-password').value
         });
-        if (error) fb.textContent = error.message;
-        else {
+        if (error) {
+          fb.textContent = error.message;
+        } else {
           fb.textContent = '';
           document.getElementById('login-password').value = '';
           modal.classList.remove('is-open');
@@ -2020,7 +2018,9 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         if (supabaseClient) await supabaseClient.auth.signOut();
       });
 
-      document.getElementById('copy-sql-btn').addEventListener('click', () => {
+      document.getElementById('copy-sql-btn').addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
         const text = document.getElementById('sql-template').textContent;
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -2028,14 +2028,39 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        document.getElementById('copy-sql-btn').textContent = 'Copied';
-        setTimeout(() => { document.getElementById('copy-sql-btn').textContent = 'Copy SQL'; }, 1600);
+        const btn = document.getElementById('copy-sql-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy SQL'; }, 1500);
+      });
+
+      document.getElementById('refresh-gps-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) return;
+        document.getElementById('gps-feedback').textContent = 'Refreshing GPS…';
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            myLoc = {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              updated_at: new Date().toISOString()
+            };
+            renderRadar();
+            upsertMyLoc();
+            fetchLocations();
+            document.getElementById('gps-feedback').textContent = `Updated (±${Math.round(pos.coords.accuracy)} m)`;
+          },
+          err => {
+            document.getElementById('gps-feedback').textContent =
+              err.code === 1 ? 'Location permission denied.' : 'Could not get GPS fix.';
+          },
+          { enableHighAccuracy: true, timeout: 12000 }
+        );
       });
 
       document.getElementById('photo-input').addEventListener('change', async e => {
         const file = e.target.files?.[0];
         if (!file) return;
-        pendingPhotoDataUrl = await compressImage(file);
+        pendingPhotoDataUrl = await compressImage(file, 1000, 0.78);
         document.getElementById('photo-thumb').src = pendingPhotoDataUrl;
         document.getElementById('photo-preview').classList.add('is-visible');
       });
@@ -2058,12 +2083,16 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
             const path = `${currentUser.id}/${Date.now()}.jpg`;
             const up = await supabaseClient.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
             if (up.error) throw up.error;
-            const ins = await supabaseClient.from('photos').insert({ user_id: currentUser.id, storage_path: path, caption });
+            const ins = await supabaseClient.from('photos').insert({
+              user_id: currentUser.id,
+              storage_path: path,
+              caption
+            });
             if (ins.error) throw ins.error;
-            fb.textContent = 'Shared securely.';
+            fb.textContent = 'Photo shared securely.';
             await fetchPhotos();
           } catch (err) {
-            fb.textContent = `Upload error: ${err.message || 'Check bucket & RLS'}`;
+            fb.textContent = err.message || 'Upload failed.';
             return;
           }
         } else {
@@ -2075,7 +2104,7 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
             url: pendingPhotoDataUrl,
             localOnly: true
           });
-          saveLocalCache();
+          writeJSON(STORAGE_PHOTOS, photos.filter(p => p.localOnly).slice(0, 12));
           renderPhotos();
           fb.textContent = 'Saved locally (sign in to sync).';
         }
@@ -2086,6 +2115,44 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         document.getElementById('photo-preview').classList.remove('is-visible');
       });
 
+      document.getElementById('new-list-btn').addEventListener('click', () => openListMetaForm('create'));
+      document.getElementById('edit-list-btn').addEventListener('click', () => openListMetaForm('rename'));
+      document.getElementById('list-meta-cancel').addEventListener('click', closeListMetaForm);
+
+      listMetaForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = listMetaInput.value.trim();
+        if (!title) return;
+        if (listMetaMode === 'create') {
+          const id = slugify(title);
+          lists.push({ id, title, isDefault: false });
+          activeListId = id;
+        } else if (listMetaMode === 'rename') {
+          const target = lists.find(l => l.id === activeListId);
+          if (target) target.title = title;
+        }
+        writeJSON(STORAGE_LISTS, lists);
+        closeListMetaForm();
+        renderLists();
+      });
+
+      document.getElementById('delete-list-btn').addEventListener('click', async () => {
+        const target = lists.find(l => l.id === activeListId);
+        if (!target || target.isDefault) return;
+        const ok = window.confirm(`Delete "${target.title}" and all its items?`);
+        if (!ok) return;
+        lists = lists.filter(l => l.id !== target.id);
+        listItems = listItems.filter(i => normalizeCategory(i.category) !== target.id);
+        activeListId = lists[0].id;
+        writeJSON(STORAGE_LISTS, lists);
+        writeJSON(STORAGE_ITEMS, listItems);
+        closeListMetaForm();
+        renderLists();
+        if (supabaseClient && currentUser) {
+          await supabaseClient.from('list_items').delete().eq('category', target.id);
+        }
+      });
+
       document.getElementById('list-form').addEventListener('submit', async e => {
         e.preventDefault();
         const titleInput = document.getElementById('list-title-input');
@@ -2094,10 +2161,10 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         if (!title) return;
         const note = noteInput.value.trim();
 
-        if (supabaseClient && currentUser && hasRemoteListsTable) {
+        if (supabaseClient && currentUser) {
           const { error } = await supabaseClient.from('list_items').insert({
             user_id: currentUser.id,
-            list_id: activeListId,
+            category: activeListId,
             title,
             note,
             done: false
@@ -2110,13 +2177,13 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         } else {
           listItems.unshift({
             id: String(Date.now()),
-            list_id: activeListId,
+            category: activeListId,
             title,
             note,
             done: false,
             created_at: new Date().toISOString()
           });
-          saveLocalCache();
+          writeJSON(STORAGE_ITEMS, listItems);
           renderLists();
         }
 
@@ -2125,44 +2192,17 @@ with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
         noteInput.value = '';
       });
 
-      document.getElementById('refresh-gps-btn').addEventListener('click', () => {
-        if (!navigator.geolocation) return;
-        document.getElementById('gps-feedback').textContent = 'Refreshing GPS…';
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            myLoc = {
-              latitude: pos.coords.latitude,
-              longitude: pos.coords.longitude,
-              accuracy: pos.coords.accuracy,
-              updated_at: new Date().toISOString()
-            };
-            renderRadar();
-            upsertMyLoc();
-            fetchLocations();
-            document.getElementById('gps-feedback').textContent = `Updated (±${Math.round(pos.coords.accuracy)} m)`;
-          },
-          err => {
-            document.getElementById('gps-feedback').textContent = err.code === 1 ? 'Location permission denied.' : 'GPS timeout.';
-          },
-          { enableHighAccuracy: true, timeout: 12000 }
-        );
-      });
-
-      // Boot
-      const cached = loadLocalCache();
-      lists = cached.lists || [...DEFAULT_LISTS];
-      activeListId = lists[0].id;
-      listItems = cached.items || [];
-      photos = (cached.photos || []).filter(p => p.url);
+      /* BOOT */
       applyPartnerModeUI();
       switchTab('distance');
       renderRadar();
       renderPhotos();
       renderLists();
-      lucide.createIcons();
-      startLiveGps();
+      updateSyncUI();
+      refreshIcons();
+      startGpsWatch();
       initSupabase();
-    })();
+    });
   </script>
 </body>
 </html>
