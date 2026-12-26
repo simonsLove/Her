@@ -1,874 +1,1748 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0B0E14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#A6B1E1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Me & Her" />
-  <title>Me &amp; Her</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Her" />
+  <title>Her</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter -->
+  <!-- Playful retro display serif + friendly rounded UI sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Official Supabase JS v2 SDK -->
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS v2 SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            roseaccent: '#F43F5E',
-            surface: 'rgba(255, 255, 255, 0.05)',
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
+    :root {
+      --bg: #F4EEFF;
+      --soft: #DCD6F7;
+      --accent: #A6B1E1;
+      --ink: #424874;
+      --ink-muted: #5F6694;
+      --white: #FFFFFF;
+      --font-display: 'Fraunces', 'DM Serif Display', 'Playfair Display', Georgia, serif;
+      --font-ui: 'Fredoka', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #07090E;
-      color: #F8FAFC;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
       overscroll-behavior: none;
     }
 
-    .bg-mesh {
-      background:
-        radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(99, 102, 241, 0.16), transparent 45%),
-        #0B0E14;
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
     }
 
-    .glass {
-      background: rgba(255, 255, 255, 0.055);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 0 solid var(--ink);
+      border-right: 0 solid var(--ink);
     }
 
-    .glass-strong {
-      background: rgba(15, 20, 30, 0.85);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    @media (min-width: 520px) {
+      body {
+        align-items: center;
+        padding: 18px 0;
+        background: #E8E2F4;
+      }
+      .app-shell {
+        height: 844px;
+        max-height: calc(100dvh - 36px);
+        border-radius: 38px;
+        border: 2.5px solid var(--ink);
+        box-shadow: 0 24px 60px rgba(66, 72, 116, 0.18);
+      }
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    /* Header in #A6B1E1 */
+    .topbar {
+      shrink: 0;
+      background: var(--accent);
+      border-bottom: 2px solid var(--ink);
+      padding: max(14px, env(safe-area-inset-top)) 20px 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+
+    .brand-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1.5px solid var(--ink);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ink-muted);
+    }
+
+    .sync-pill.is-live .sync-dot {
+      background: #2E8B57;
+      box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.2);
+    }
+
+    .heart-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--soft);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .heart-btn:active {
+      transform: scale(0.92);
+      background: var(--white);
+    }
+
+    /* Scrollable content */
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 116px 18px;
       scrollbar-width: none;
     }
-
-    @keyframes radarPulse {
-      0% { transform: scale(0.75); opacity: 0.7; }
-      70% { transform: scale(1.25); opacity: 0; }
-      100% { transform: scale(1.25); opacity: 0; }
+    .viewport::-webkit-scrollbar {
+      display: none;
     }
+
+    .tab-panel {
+      display: none;
+      animation: panelIn 0.32s var(--ease-spring) forwards;
+    }
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Status banner */
+    .notice-card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
+    }
+
+    .notice-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .notice-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .pill-btn {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease-spring);
+    }
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Distance Radar */
+    .radar-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 356px;
+      margin: 4px auto 16px auto;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, rgba(220, 214, 247, 0.55) 0%, rgba(244, 238, 255, 0.15) 72%);
+      overflow: hidden;
+    }
+
     .radar-ring {
-      animation: radarPulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 1.5px solid rgba(66, 72, 116, 0.34);
+      pointer-events: none;
     }
-    .radar-ring-delayed {
-      animation: radarPulse 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 1.5s;
+    .ring-1 { width: 96%; height: 96%; }
+    .ring-2 { width: 74%; height: 74%; }
+    .ring-3 { width: 52%; height: 52%; }
+    .ring-4 { width: 30%; height: 30%; }
+
+    .radar-connector {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 10px);
+      transform-origin: 0 50%;
+      opacity: 0.55;
+      pointer-events: none;
+      display: none;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .tab-pane {
-      animation: fadeUp 0.22s ease-out;
+    .radar-avatar {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 rgba(66, 72, 116, 0.16);
+      overflow: hidden;
+      z-index: 6;
+      transition: left 0.65s var(--ease-spring), top 0.65s var(--ease-spring);
     }
 
-    .pb-safe {
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    .radar-avatar.me {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
     }
-    .pt-safe {
-      padding-top: max(1rem, env(safe-area-inset-top));
+
+    .radar-avatar.partner {
+      display: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .radar-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .radar-avatar-text {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .radar-tag {
+      position: absolute;
+      bottom: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Distance cards */
+    .distance-banner {
+      background: var(--soft);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.14);
+      margin-bottom: 12px;
+    }
+
+    .distance-metric-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .distance-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .distance-main {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.05;
+    }
+
+    .distance-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .location-box {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
+    }
+
+    .location-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .location-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .location-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .coords-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .coord-mini {
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+    }
+
+    .coord-mini-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .coord-mini-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gps-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: 20px;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.16s var(--ease-spring);
+    }
+    .gps-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .feedback-line {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 8px;
+      min-height: 15px;
+    }
+
+    /* Photos Tab */
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .upload-card {
+      background: var(--soft);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.14);
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .file-trigger {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .preview-strip {
+      display: none;
+      margin-top: 10px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 8px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .preview-strip.is-visible {
+      display: flex;
+    }
+
+    .preview-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--ink);
+    }
+
+    .polaroid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .polaroid {
+      position: relative;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px 12px 16px 12px;
+      box-shadow: 0 8px 0 rgba(66, 72, 116, 0.14);
+    }
+    .polaroid:nth-child(odd) {
+      transform: rotate(-0.8deg);
+    }
+    .polaroid:nth-child(even) {
+      transform: rotate(0.9deg);
+    }
+
+    .polaroid-tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 74px;
+      height: 18px;
+      background: rgba(166, 177, 225, 0.72);
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .polaroid-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      background: var(--soft);
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1.5px solid var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .polaroid-footer {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 11px;
+      padding: 0 2px;
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .polaroid-time {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Lists Tab */
+    .lists-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .lists-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px 4px 2px;
+      flex: 1;
+      min-width: 0;
+    }
+    .lists-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .list-pill {
+      border: 2px solid var(--ink);
+      background: var(--soft);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.16s var(--ease-spring);
+    }
+    .list-pill:active {
+      transform: scale(0.95);
+    }
+    .list-pill.is-active {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .add-list-pill-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 rgba(66, 72, 116, 0.16);
+      transition: transform 0.16s var(--ease-spring);
+    }
+    .add-list-pill-btn:active {
+      transform: scale(0.92);
+    }
+
+    .list-inline-form {
+      display: none;
+      background: var(--soft);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      gap: 8px;
+      align-items: center;
+    }
+    .list-inline-form.is-open {
+      display: flex;
+    }
+
+    .list-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .icon-mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s var(--ease-spring);
+    }
+    .icon-mini-btn:active {
+      transform: scale(0.92);
+    }
+    .icon-mini-btn:hover {
+      background: var(--soft);
+    }
+
+    .list-form {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
+    }
+
+    .list-form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .list-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-row {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 3px 0 rgba(66, 72, 116, 0.1);
+    }
+    .list-row.is-done {
+      opacity: 0.62;
+      background: var(--soft);
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-btn.is-checked {
+      background: var(--ink);
+    }
+
+    .list-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .list-row.is-done .list-title {
+      text-decoration: line-through;
+    }
+
+    .list-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 10px;
+    }
+    .del-btn:hover {
+      color: var(--ink);
+      background: var(--soft);
+    }
+
+    /* Floating Bottom Dock in #A6B1E1 */
+    .dock-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: 0 8px 0 rgba(66, 72, 116, 0.22);
+    }
+
+    .dock-thumb {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 3);
+      border-radius: 999px;
+      background: var(--soft);
+      border: 2px solid var(--ink);
+      transition: transform 0.36s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.2s ease, transform 0.18s var(--ease-spring);
+    }
+    .dock-btn.is-active {
+      opacity: 1;
+      font-weight: 700;
+    }
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+    .dock-btn span {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(66, 72, 116, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86dvh;
+      background: var(--bg);
+      border: 2.5px solid var(--ink);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 40px rgba(66, 72, 116, 0.32);
+    }
+
+    .modal-head {
+      background: var(--accent);
+      border-bottom: 2px solid var(--ink);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 16px 18px 22px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-option {
+      padding: 11px;
+      border-radius: 18px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-option.is-selected {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .sql-box {
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 16px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .empty-card {
+      background: var(--white);
+      border: 2px dashed var(--ink);
+      border-radius: 22px;
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center sm:py-6">
-
-  <!-- App Container (Phone frame on desktop, full viewport on mobile) -->
-  <div class="relative w-full max-w-[430px] h-[100dvh] sm:h-[852px] sm:max-h-[92vh] bg-mesh sm:rounded-[38px] sm:shadow-2xl sm:border sm:border-white/10 overflow-hidden flex flex-col">
-
-    <!-- Persistent Top Header -->
-    <header class="shrink-0 px-5 pt-safe pb-3.5 border-b border-white/10 bg-[#0B0E14]/75 backdrop-blur-xl flex items-center justify-between z-20">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
-          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-bold tracking-tight text-white leading-tight">Me &amp; Her</h1>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-            <span id="status-text" class="text-[11px] font-medium text-slate-300 truncate">Not connected</span>
-          </div>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar in #A6B1E1 -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <h1 id="app-title" class="brand-title">Her</h1>
+        <div id="sync-pill" class="sync-pill">
+          <span class="sync-dot"></span>
+          <span id="sync-label">Local</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Info Icon (SQL Schema & Checklist) -->
-        <button id="open-info-btn" aria-label="Supabase Setup Guide" class="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-        </button>
-
-        <!-- Gear Icon (Settings & Login) -->
-        <button id="open-settings-btn" aria-label="Settings and Login" class="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-        </button>
-      </div>
+      <!-- Double-stroke hand-drawn heart icon button -->
+      <button id="open-settings-btn" class="heart-btn" type="button" aria-label="Settings and Account">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 27.2C16 27.2 4.8 19.9 4.8 11.7C4.8 8.1 7.5 5.6 10.8 5.6C13.1 5.6 15 6.8 16 8.7C17 6.8 18.9 5.6 21.2 5.6C24.5 5.6 27.2 8.1 27.2 11.7C27.2 19.9 16 27.2 16 27.2Z" stroke="#424874" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16.8 26.4C16.8 26.4 7.1 19.7 6.4 12.4C6.1 9.2 8.3 6.9 11.3 6.7C13.5 6.6 15.2 7.8 16.3 9.5C17.4 7.6 19.2 6.5 21.5 6.6C24.6 6.8 26.6 9.3 26.3 12.8C25.7 19.8 16.8 26.4 16.8 26.4Z" stroke="#424874" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+        </svg>
+      </button>
     </header>
 
-    <!-- Scrollable Main Content -->
-    <main class="flex-1 overflow-y-auto no-scrollbar px-5 pt-4 pb-28 space-y-4">
-
-      <!-- Auth / Config Banner (shown when not configured or signed out) -->
-      <div id="setup-banner" class="glass rounded-2xl p-3.5 border border-rose-500/30 bg-rose-500/10 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <p id="setup-banner-title" class="text-xs font-semibold text-white">Connect Supabase to sync</p>
-          <p id="setup-banner-sub" class="text-[11px] text-rose-200/80 mt-0.5">Tap the gear icon to enter your Project URL, anon key, and sign in.</p>
+    <!-- Main Scrollable Viewport -->
+    <main class="viewport">
+      <div id="setup-notice" class="notice-card">
+        <div>
+          <div id="notice-title" class="notice-title">Local mode active</div>
+          <div id="notice-sub" class="notice-sub">Tap the heart to switch Her/Him, connect Supabase, or sign in.</div>
         </div>
-        <button id="banner-gear-btn" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-semibold transition active:scale-95">
-          Setup
-        </button>
+        <button id="notice-open-btn" class="pill-btn" type="button">Setup</button>
       </div>
 
-      <!-- ===================================================== -->
-      <!-- TAB 1: DISTANCE (STRICTLY LIVE GPS ONLY)              -->
-      <!-- ===================================================== -->
-      <section id="tab-distance" class="tab-pane space-y-4">
-        <div class="glass rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium text-rose-300 mb-4">
-            <span id="gps-live-dot" class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-            <span id="distance-badge">Waiting for Live GPS</span>
-          </div>
+      <!-- TAB 1: PHOTOS -->
+      <section id="panel-photos" class="tab-panel" aria-label="Photos">
+        <h2 id="photos-heading" class="section-heading">Photos of Our Day</h2>
 
-          <!-- Radar Visual -->
-          <div class="relative w-48 h-48 flex items-center justify-center my-1">
-            <div class="absolute inset-0 rounded-full border border-white/10"></div>
-            <div class="absolute inset-6 rounded-full border border-white/15"></div>
-            <div class="absolute inset-12 rounded-full bg-rose-500/10"></div>
-            <div class="absolute inset-5 rounded-full border border-rose-500/35 radar-ring"></div>
-            <div class="absolute inset-5 rounded-full border border-indigo-400/25 radar-ring-delayed"></div>
-
-            <!-- Partner Pin -->
-            <div id="radar-partner-pin" class="hidden absolute w-7 h-7 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#0B0E14] shadow-lg shadow-indigo-500/40 transition-all duration-500 z-10">
-              H
-            </div>
-
-            <!-- Your Center Pin -->
-            <div class="relative w-12 h-12 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white font-bold text-xs flex items-center justify-center border-2 border-white/90 shadow-lg shadow-rose-500/40 z-20">
-              You
-            </div>
-          </div>
-
-          <!-- Distance Output -->
-          <div class="mt-3">
-            <div class="flex items-baseline justify-center gap-1.5">
-              <span id="distance-value" class="text-5xl font-bold tracking-tight text-white">--</span>
-              <span id="distance-unit" class="text-lg font-semibold text-rose-400">km</span>
-            </div>
-            <p id="distance-caption" class="text-xs text-slate-400 mt-1.5">Allow GPS and sign in on both phones</p>
-          </div>
-
-          <!-- Refresh GPS Button -->
-          <button id="refresh-gps-btn" class="mt-6 w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm font-semibold shadow-lg shadow-rose-500/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            <span id="refresh-gps-text">Refresh GPS</span>
-          </button>
-          <p id="gps-feedback" class="text-[11px] text-slate-400 mt-2.5 min-h-[16px]"></p>
-        </div>
-
-        <!-- Coordinate & Accuracy Cards -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="glass rounded-2xl p-3.5">
-            <div class="flex items-center gap-2 mb-1.5">
-              <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">M</span>
-              <span class="text-xs font-semibold text-white">You</span>
-            </div>
-            <p id="you-coords" class="text-[11px] text-slate-300 truncate">No GPS fix yet</p>
-            <p id="you-meta" class="text-[10px] text-slate-500 mt-0.5">—</p>
-          </div>
-
-          <div class="glass rounded-2xl p-3.5">
-            <div class="flex items-center gap-2 mb-1.5">
-              <span class="w-6 h-6 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center">H</span>
-              <span class="text-xs font-semibold text-white">Partner</span>
-            </div>
-            <p id="partner-coords" class="text-[11px] text-slate-300 truncate">Awaiting partner</p>
-            <p id="partner-meta" class="text-[10px] text-slate-500 mt-0.5">—</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================================================== -->
-      <!-- TAB 2: DAILY PHOTOS (PRIVATE BUCKET + SIGNED URLS)    -->
-      <!-- ===================================================== -->
-      <section id="tab-photos" class="tab-pane hidden space-y-4">
-        <div class="glass rounded-3xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Share Today's Photo</h2>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">Private Bucket</span>
-          </div>
-
-          <div class="flex items-center gap-2.5">
-            <label for="photo-file-input" class="shrink-0 w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/30 text-rose-300 flex items-center justify-center cursor-pointer hover:bg-rose-500 hover:text-white transition active:scale-95" title="Take or choose a photo">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
+        <div class="upload-card">
+          <div class="upload-row">
+            <label for="photo-input" class="file-trigger" title="Pick or take a photo">
+              <i data-lucide="camera" style="width:20px;height:20px;"></i>
             </label>
-            <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
-
-            <input id="photo-caption-input" type="text" maxlength="100" placeholder="Add a short caption..." class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-3.5 py-3 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
+            <input id="photo-input" type="file" accept="image/*" style="display:none;" />
+            <input id="photo-caption" class="field-input" type="text" maxlength="100" placeholder="Add a little note..." />
           </div>
 
-          <!-- Selected Photo Preview Bar -->
-          <div id="photo-preview-bar" class="hidden flex items-center justify-between bg-white/5 rounded-2xl p-2 border border-white/10">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <img id="photo-pending-thumb" src="" alt="Preview" class="w-10 h-10 rounded-xl object-cover shrink-0" />
-              <span class="text-xs text-slate-200 truncate">Compressed &amp; ready</span>
+          <div id="photo-preview" class="preview-strip">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <img id="photo-thumb" class="preview-thumb" alt="Selected photo preview" />
+              <span style="font-size:12px;font-weight:600;color:var(--ink);">Compressed &amp; ready</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="cancel-photo-btn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-medium text-slate-400 hover:text-white">Cancel</button>
-              <button id="upload-photo-btn" class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-semibold transition">Upload</button>
+            <div style="display:flex;gap:6px;">
+              <button id="cancel-upload-btn" class="pill-btn" style="background:var(--white);" type="button">Cancel</button>
+              <button id="confirm-upload-btn" class="pill-btn" type="button">Share</button>
             </div>
           </div>
-          <p id="photo-feedback" class="text-[11px] text-slate-400 hidden"></p>
+
+          <div id="photo-feedback" class="feedback-line"></div>
         </div>
 
-        <!-- Photos Feed -->
-        <div id="photos-feed" class="space-y-4 pb-2">
-          <div class="glass rounded-3xl p-8 text-center">
-            <p class="text-xs text-slate-400">No photos loaded yet. Sign in and upload your first daily photo above.</p>
-          </div>
-        </div>
+        <div id="photos-feed" class="polaroid-stack"></div>
       </section>
 
-      <!-- ===================================================== -->
-      <!-- TAB 3: SHARED LISTS (dates / movies / series)         -->
-      <!-- ===================================================== -->
-      <section id="tab-lists" class="tab-pane hidden space-y-4">
-        <!-- Sub-tabs -->
-        <div class="glass p-1 rounded-2xl grid grid-cols-3 gap-1">
-          <button data-list-tab="dates" class="list-subtab py-2 px-2 text-xs font-semibold rounded-xl transition bg-white/15 text-white">Date Ideas</button>
-          <button data-list-tab="movies" class="list-subtab py-2 px-2 text-xs font-semibold rounded-xl transition text-slate-400">Movies</button>
-          <button data-list-tab="series" class="list-subtab py-2 px-2 text-xs font-semibold rounded-xl transition text-slate-400">Series</button>
+      <!-- TAB 2: DISTANCE (LIVE GPS ONLY) -->
+      <section id="panel-distance" class="tab-panel is-active" aria-label="Distance">
+        <div class="radar-stage" id="radar-stage">
+          <div class="radar-ring ring-1"></div>
+          <div class="radar-ring ring-2"></div>
+          <div class="radar-ring ring-3"></div>
+          <div class="radar-ring ring-4"></div>
+          <div id="radar-connector" class="radar-connector"></div>
+
+          <div id="avatar-me" class="radar-avatar me">
+            <span class="radar-avatar-text">Me</span>
+            <span class="radar-tag">Me</span>
+          </div>
+
+          <div id="avatar-partner" class="radar-avatar partner">
+            <span id="partner-avatar-fallback" class="radar-avatar-text">Her</span>
+            <span id="partner-avatar-tag" class="radar-tag">Her</span>
+          </div>
         </div>
 
-        <!-- Add Form -->
-        <form id="add-list-form" class="glass rounded-3xl p-3.5 space-y-2.5">
-          <input id="list-title-input" type="text" required placeholder="Add a new date idea..." class="w-full bg-white/5 border border-white/10 rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
-          <div class="flex items-center gap-2">
-            <input id="list-note-input" type="text" maxlength="80" placeholder="Optional note (e.g. Cozy, Sci-Fi)" class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold transition active:scale-95 shrink-0">+ Add</button>
+        <div class="distance-banner">
+          <div class="distance-metric-wrap">
+            <div class="distance-icon-badge">
+              <i data-lucide="locate-fixed" style="width:20px;height:20px;"></i>
+            </div>
+            <div>
+              <div id="distance-readout" class="distance-main">-- km</div>
+              <div id="distance-status" class="distance-sub">Waiting for live GPS on both phones</div>
+            </div>
           </div>
-          <p id="list-feedback" class="text-[11px] text-rose-300 hidden"></p>
+        </div>
+
+        <div class="location-box">
+          <div class="location-header">
+            <div id="partner-location-title" class="location-title">Her Location</div>
+            <span id="partner-accuracy" class="location-meta" style="margin:0;">—</span>
+          </div>
+          <div id="partner-location-time" class="location-meta">No partner fix yet</div>
+
+          <div class="coords-grid">
+            <div class="coord-mini">
+              <div class="coord-mini-label">Me</div>
+              <div id="me-coords" class="coord-mini-val">Locating…</div>
+            </div>
+            <div class="coord-mini">
+              <div id="partner-coord-label" class="coord-mini-label">Her</div>
+              <div id="partner-coords" class="coord-mini-val">Waiting…</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="refresh-gps-btn" class="gps-btn" type="button">
+          <i data-lucide="refresh-cw" style="width:17px;height:17px;"></i>
+          <span>Refresh Live GPS</span>
+        </button>
+        <div id="gps-feedback" class="feedback-line"></div>
+      </section>
+
+      <!-- TAB 3: LISTS -->
+      <section id="panel-lists" class="tab-panel" aria-label="Lists">
+        <div class="lists-bar-wrap">
+          <div id="lists-pills" class="lists-pills" role="tablist" aria-label="Lists"></div>
+          <button id="new-list-btn" class="add-list-pill-btn" type="button" title="Create new list" aria-label="Create new list">
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+        </div>
+
+        <form id="list-meta-form" class="list-inline-form">
+          <input id="list-meta-input" class="field-input" type="text" maxlength="32" required placeholder="List name..." />
+          <button class="pill-btn" type="submit" id="list-meta-submit">Save</button>
+          <button class="pill-btn" style="background:var(--white);" type="button" id="list-meta-cancel">Cancel</button>
         </form>
 
-        <!-- Counter -->
-        <div class="flex items-center justify-between px-1">
-          <span id="list-heading" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Date Ideas</span>
-          <span id="list-counter" class="text-[11px] font-medium text-slate-400">0 / 0 done</span>
+        <form id="list-form" class="list-form">
+          <input id="list-title-input" class="field-input" type="text" required placeholder="Add an item..." />
+          <div class="list-form-row">
+            <input id="list-note-input" class="field-input" type="text" maxlength="80" placeholder="Optional note" />
+            <button class="pill-btn" type="submit">+ Add</button>
+          </div>
+          <div id="list-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
+        </form>
+
+        <div class="list-meta-bar">
+          <div class="list-head-actions">
+            <span id="list-heading">Date Ideas</span>
+            <button id="edit-list-btn" class="icon-mini-btn" type="button" title="Rename list" aria-label="Rename active list">
+              <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+            </button>
+            <button id="delete-list-btn" class="icon-mini-btn" type="button" title="Delete custom list" aria-label="Delete active custom list" style="display:none;">
+              <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+            </button>
+          </div>
+          <span id="list-count">0 / 0 done</span>
         </div>
 
-        <!-- Items -->
-        <div id="list-items-container" class="space-y-2.5 pb-4"></div>
+        <div id="list-items" class="list-items"></div>
       </section>
-
     </main>
 
-    <!-- Persistent Bottom Tab Bar -->
-    <nav class="absolute bottom-0 left-0 right-0 glass-strong border-t border-white/10 px-4 pt-2.5 pb-safe z-30">
-      <div class="grid grid-cols-3 gap-2">
-        <button data-tab="distance" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-rose-400">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <span class="text-[10px] font-semibold">Distance</span>
+    <!-- Floating Bottom Dock in #A6B1E1 -->
+    <div class="dock-wrap">
+      <nav class="dock" aria-label="Primary navigation">
+        <div id="dock-thumb" class="dock-thumb" style="transform: translateX(100%);"></div>
+
+        <button class="dock-btn" data-tab="photos" type="button">
+          <i data-lucide="camera" style="width:19px;height:19px;"></i>
+          <span>Photos</span>
         </button>
 
-        <button data-tab="photos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-400 hover:text-white">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          <span class="text-[10px] font-semibold">Photos</span>
+        <button class="dock-btn is-active" data-tab="distance" type="button">
+          <i data-lucide="map-pin" style="width:19px;height:19px;"></i>
+          <span>Distance</span>
         </button>
 
-        <button data-tab="lists" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-400 hover:text-white">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-          </svg>
-          <span class="text-[10px] font-semibold">Lists</span>
+        <button class="dock-btn" data-tab="lists" type="button">
+          <i data-lucide="list-checks" style="width:19px;height:19px;"></i>
+          <span>Lists</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Settings / Account / SQL Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-heading" class="modal-title">Settings</h2>
+        <button id="close-settings-btn" class="heart-btn" style="width:36px;height:36px;" type="button" aria-label="Close settings">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
         </button>
       </div>
-    </nav>
 
-    <!-- ===================================================== -->
-    <!-- MODAL: SETTINGS & LOGIN (Gear Icon)                   -->
-    <!-- ===================================================== -->
-    <div id="settings-modal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-      <div class="glass-strong w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[88%] flex flex-col">
-        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Settings &amp; Account</h3>
-          <button id="close-settings-btn" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-300 hover:text-white">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="p-5 overflow-y-auto space-y-5 text-xs">
-          <!-- Supabase Connection Form -->
-          <form id="config-form" class="space-y-3">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Supabase Project</p>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Project URL</label>
-              <input id="cfg-url" type="url" required placeholder="https://xyzcompany.supabase.co" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 mb-1">Anon / Publishable Key</label>
-              <input id="cfg-key" type="text" required placeholder="eyJ... or sb_publishable_..." class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
-            </div>
-            <div class="flex gap-2">
-              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold transition">Save Config</button>
-              <button type="button" id="clear-config-btn" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-semibold transition">Clear</button>
-            </div>
-            <p id="config-feedback" class="text-[11px] text-emerald-300 hidden"></p>
-          </form>
-
-          <hr class="border-white/10" />
-
-          <!-- Auth Section -->
-          <div class="space-y-3">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Couple Login</p>
-
-            <!-- Signed-out form -->
-            <form id="login-form" class="space-y-3">
-              <div>
-                <label class="block text-[11px] text-slate-300 mb-1">Email</label>
-                <input id="login-email" type="email" required placeholder="you@example.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-300 mb-1">Password</label>
-                <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500/60" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold transition">Sign In</button>
-              <p id="auth-feedback" class="text-[11px] text-rose-300 hidden"></p>
-            </form>
-
-            <!-- Signed-in state -->
-            <div id="signed-in-box" class="hidden bg-white/5 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
-              <div>
-                <p class="text-[11px] text-slate-400">Signed in as</p>
-                <p id="signed-in-email" class="text-xs font-semibold text-white truncate"></p>
-              </div>
-              <button id="sign-out-btn" class="w-full py-2 rounded-xl bg-white/10 hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 text-xs font-semibold transition">Sign Out</button>
-            </div>
+      <div class="modal-body">
+        <div>
+          <div style="font-weight:700;margin-bottom:6px;">Partner Label Mode</div>
+          <div class="mode-switch">
+            <button id="mode-her-btn" class="mode-option is-selected" type="button">Her</button>
+            <button id="mode-him-btn" class="mode-option" type="button">Him</button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- ===================================================== -->
-    <!-- MODAL: INFO / SQL SCHEMA (i Icon)                     -->
-    <!-- ===================================================== -->
-    <div id="info-modal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-      <div class="glass-strong w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[88%] flex flex-col">
-        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Supabase SQL &amp; Checklist</h3>
-          <button id="close-info-btn" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-300 hover:text-white">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
+        <form id="config-form" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;">Supabase Project</div>
+          <input id="cfg-url" class="field-input" type="url" required placeholder="https://xxxx.supabase.co" />
+          <input id="cfg-key" class="field-input" type="text" required placeholder="Anon / publishable key" />
+          <div style="display:flex;gap:8px;">
+            <button class="pill-btn" style="flex:1;" type="submit">Save Config</button>
+            <button id="clear-cfg-btn" class="pill-btn" style="background:var(--white);" type="button">Clear</button>
+          </div>
+          <div id="cfg-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
+        </form>
+
+        <div id="auth-signed-out">
+          <form id="login-form" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-weight:700;">Couple Sign In</div>
+            <input id="login-email" class="field-input" type="email" required placeholder="you@example.com" />
+            <input id="login-password" class="field-input" type="password" required placeholder="Password" />
+            <button class="pill-btn" type="submit">Sign In</button>
+            <div id="auth-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
+          </form>
         </div>
 
-        <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed">
-          <ol class="list-decimal list-inside space-y-1">
-            <li>In <strong>Authentication → Users</strong>, create your account (and hers when ready) and copy the UID(s).</li>
-            <li>In <strong>Storage</strong>, create a <strong>private</strong> bucket named <code class="bg-white/10 px-1.5 py-0.5 rounded text-white">couple-photos</code> (Public OFF).</li>
-            <li>Run the SQL below in <strong>SQL Editor</strong> after replacing the UUID placeholders.</li>
-          </ol>
+        <div id="auth-signed-in" style="display:none;background:var(--white);border:2px solid var(--ink);border-radius:18px;padding:12px;">
+          <div style="font-size:11px;color:var(--ink-muted);">Signed in as</div>
+          <div id="signed-in-email" style="font-weight:700;margin:2px 0 10px 0;"></div>
+          <button id="sign-out-btn" class="pill-btn" style="width:100%;background:var(--soft);" type="button">Sign Out</button>
+        </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">SQL Schema &amp; RLS</span>
-              <button id="copy-sql-btn" class="text-[11px] font-semibold text-rose-400 hover:underline">Copy SQL</button>
-            </div>
-            <pre id="sql-code" class="bg-black/60 border border-white/10 text-slate-200 p-3 rounded-2xl text-[10px] overflow-x-auto font-mono leading-relaxed">create table if not exists public.locations (
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-weight:700;">SQL &amp; Private Bucket Setup</span>
+            <button id="copy-sql-btn" class="pill-btn" style="padding:4px 10px;font-size:11px;" type="button">Copy SQL</button>
+          </div>
+          <pre id="sql-template" class="sql-box">create table if not exists public.locations (
   user_id uuid primary key references auth.users(id) on delete cascade,
   latitude double precision not null,
-  longitude double precision not null,
-  accuracy double precision,
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.photos (
+create table if not exists public.lists (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  storage_path text not null,
-  caption text default '',
+  title text not null,
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.list_items (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  category text not null check (category in ('dates', 'movies', 'series')),
+  -- No CHECK constraint so custom list slugs/names sync seamlessly
+  category text not null,
   title text not null,
   note text default '',
   done boolean not null default false,
   created_at timestamptz not null default now()
 );
 
+-- If your table already existed with the old check constraint, run:
+-- alter table public.list_items drop constraint if exists list_items_category_check;
+
 alter table public.locations enable row level security;
 alter table public.photos enable row level security;
+alter table public.lists enable row level security;
 alter table public.list_items enable row level security;
 
-create policy "Couple locations access" on public.locations
+create policy "Couple locations" on public.locations
 for all to authenticated
-using (auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid));
+using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
+with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
 
-create policy "Couple photos access" on public.photos
+create policy "Couple photos" on public.photos
 for all to authenticated
-using (auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid));
+using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
+with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
 
-create policy "Couple lists access" on public.list_items
+create policy "Couple custom lists" on public.lists
 for all to authenticated
-using (auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid));
+using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
+with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
 
-create policy "Couple can read photos" on storage.objects
-for select to authenticated
-using (bucket_id = 'couple-photos' and auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid));
-
-create policy "Couple can manage photos" on storage.objects
+create policy "Couple lists" on public.list_items
 for all to authenticated
-using (bucket_id = 'couple-photos' and auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid))
-with check (bucket_id = 'couple-photos' and auth.uid() in ('YOUR_USER_UUID'::uuid, 'GIRLFRIEND_USER_UUID'::uuid));</pre>
-            <p id="copy-feedback" class="text-[11px] text-emerald-300 text-right hidden">Copied!</p>
-          </div>
-        </div>
+using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
+with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
+  <!-- Inline Modal for Creating / Renaming Custom Lists -->
+  <div id="list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="list-modal-title">
+    <div class="modal-sheet" style="max-width:360px;">
+      <div class="modal-head">
+        <h2 id="list-modal-title" class="modal-title">New List</h2>
+        <button id="close-list-modal-btn" class="heart-btn" style="width:34px;height:34px;" type="button" aria-label="Close list modal">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
       </div>
+      <form id="list-name-form" class="modal-body">
+        <input id="list-name-input" class="field-input" type="text" maxlength="40" required placeholder="e.g. Restaurants, Trips, Bucket List" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button id="cancel-list-modal-btn" class="pill-btn" style="background:var(--white);" type="button">Cancel</button>
+          <button id="save-list-modal-btn" class="pill-btn" type="submit">Save List</button>
+        </div>
+      </form>
     </div>
-
   </div>
 
-  <!-- Application Script (strictly inside script tags) -->
   <script>
-    (function () {
-      const CONFIG_KEY = 'me_and_her_supabase_config_v1';
-      const BUCKET_NAME = 'couple-photos';
+    (() => {
+      const STORAGE_CFG = 'her_v2_supabase_cfg';
+      const STORAGE_MODE = 'her_v2_partner_mode';
+      const STORAGE_LOCAL = 'her_v2_local_cache';
+      const STORAGE_LISTS_DEF = 'her_v2_custom_lists';
+      const BUCKET = 'couple-photos';
+
+      const TABS = ['photos', 'distance', 'lists'];
+      const DEFAULT_LISTS = [
+        { id: 'date-ideas', title: 'Date Ideas', isDefault: true },
+        { id: 'movies-series', title: 'Movies & Series', isDefault: true }
+      ];
 
       let supabaseClient = null;
       let currentUser = null;
       let realtimeChannel = null;
       let watchId = null;
 
+      let partnerMode = localStorage.getItem(STORAGE_MODE) === 'him' ? 'him' : 'her';
       let activeTab = 'distance';
-      let activeListTab = 'dates';
-      let myLocation = null;
-      let partnerLocation = null;
-      let photosList = [];
-      let listItems = [];
+      let listsDef = loadListsDef();
+      let activeCat = listsDef[0]?.id || 'date-ideas';
+      let listMetaMode = null; // 'create' | 'rename' | null
       let pendingPhotoDataUrl = null;
 
-      function loadConfig() {
+      let myLoc = null;
+      let partnerLoc = null;
+      let photos = [];
+      let listItems = [];
+
+      function loadListsDef() {
         try {
-          return JSON.parse(localStorage.getItem(CONFIG_KEY)) || { url: '', key: '' };
-        } catch (err) {
-          return { url: '', key: '' };
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_LISTS_DEF));
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch {}
+        return DEFAULT_LISTS.map(l => ({ ...l }));
+      }
+
+      function saveListsDef() {
+        try { localStorage.setItem(STORAGE_LISTS_DEF, JSON.stringify(listsDef)); } catch {}
+      }
+
+      function slugifyListId(name) {
+        const base = String(name || 'list')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 28) || 'list';
+        let id = base;
+        let n = 2;
+        while (listsDef.some(l => l.id === id)) {
+          id = `${base}-${n++}`;
         }
+        return id;
       }
 
-      function saveConfig(cfg) {
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+      function normalizeCategory(cat) {
+        if (cat === 'dates') return 'date-ideas';
+        if (cat === 'movies' || cat === 'series') return 'movies-series';
+        return cat || 'date-ideas';
       }
 
-      function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, function (m) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      function ensureListsFromItems() {
+        let changed = false;
+        listItems.forEach(item => {
+          const cid = normalizeCategory(item.category);
+          item.category = cid;
+          if (!listsDef.some(l => l.id === cid)) {
+            const label = cid.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            listsDef.push({ id: cid, title: label, isDefault: false });
+            changed = true;
+          }
         });
+        if (changed) saveListsDef();
       }
 
-      function formatTime(iso) {
-        if (!iso) return '—';
+      function saveCfg(cfg) {
+        localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      }
+
+      function loadLocalCache() {
         try {
-          return new Date(iso).toLocaleString([], {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          });
-        } catch (err) {
-          return '—';
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_LOCAL)) || {};
+          return {
+            lists: Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : [...DEFAULT_LISTS],
+            items: Array.isArray(parsed.items) ? parsed.items : [],
+            photos: Array.isArray(parsed.photos) ? parsed.photos : []
+          };
+        } catch {
+          return { lists: [...DEFAULT_LISTS], items: [], photos: [] };
         }
+      }
+
+      function saveLocalCache() {
+        try {
+          localStorage.setItem(STORAGE_LOCAL, JSON.stringify({
+            lists: lists.slice(0, 40),
+            items: listItems.slice(0, 120),
+            photos: photos.slice(0, 12).map(p => ({ ...p, url: p.localOnly ? p.url : '' }))
+          }));
+        } catch {}
+      }
+
+      function esc(v) {
+        return String(v || '').replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
       function haversineKm(lat1, lon1, lat2, lon2) {
         const R = 6371;
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a =
-          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-          Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       }
 
-      // -------------------------------------------------------
-      // STATUS & BANNER UI
-      // -------------------------------------------------------
-      function updateConnectionUI() {
-        const dot = document.getElementById('status-dot');
-        const text = document.getElementById('status-text');
-        const banner = document.getElementById('setup-banner');
-        const bannerTitle = document.getElementById('setup-banner-title');
-        const bannerSub = document.getElementById('setup-banner-sub');
-        const loginForm = document.getElementById('login-form');
-        const signedInBox = document.getElementById('signed-in-box');
-        const signedInEmail = document.getElementById('signed-in-email');
+      function bearingDeg(lat1, lon1, lat2, lon2) {
+        const toRad = d => d * Math.PI / 180;
+        const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+        const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+                  Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+        return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+      }
 
-        const cfg = loadConfig();
+      function applyPartnerModeUI() {
+        const label = partnerMode === 'him' ? 'Him' : 'Her';
+        document.title = label;
+        document.getElementById('app-title').textContent = label;
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', label);
+        document.getElementById('partner-avatar-fallback').textContent = label;
+        document.getElementById('partner-avatar-tag').textContent = label;
+        document.getElementById('partner-location-title').textContent = `${label} Location`;
+        document.getElementById('partner-coord-label').textContent = label;
+        document.getElementById('mode-her-btn').classList.toggle('is-selected', partnerMode === 'her');
+        document.getElementById('mode-him-btn').classList.toggle('is-selected', partnerMode === 'him');
+      }
 
-        if (!cfg.url || !cfg.key) {
-          dot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
-          text.textContent = 'Not configured';
-          banner.classList.remove('hidden');
-          bannerTitle.textContent = 'Connect Supabase to sync';
-          bannerSub.textContent = 'Tap the gear icon to enter your Project URL and anon key.';
-          loginForm.classList.remove('hidden');
-          signedInBox.classList.add('hidden');
-        } else if (!currentUser) {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-          text.textContent = 'Signed out';
-          banner.classList.remove('hidden');
-          bannerTitle.textContent = 'Sign in to sync live';
-          bannerSub.textContent = 'Tap the gear icon to sign in with your couple email & password.';
-          loginForm.classList.remove('hidden');
-          signedInBox.classList.add('hidden');
+      function updateSyncUI() {
+        const pill = document.getElementById('sync-pill');
+        const label = document.getElementById('sync-label');
+        const notice = document.getElementById('setup-notice');
+        const noticeTitle = document.getElementById('notice-title');
+        const noticeSub = document.getElementById('notice-sub');
+        const cfg = loadCfg();
+
+        if (supabaseClient && currentUser) {
+          pill.classList.add('is-live');
+          label.textContent = 'Synced';
+          notice.style.display = 'none';
+          document.getElementById('auth-signed-out').style.display = 'none';
+          document.getElementById('auth-signed-in').style.display = 'block';
+          document.getElementById('signed-in-email').textContent = currentUser.email || currentUser.id;
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-          text.textContent = 'Live sync active';
-          banner.classList.add('hidden');
-          loginForm.classList.add('hidden');
-          signedInBox.classList.remove('hidden');
-          signedInEmail.textContent = currentUser.email || currentUser.id;
+          pill.classList.remove('is-live');
+          label.textContent = cfg.url ? 'Signed out' : 'Local';
+          notice.style.display = 'flex';
+          noticeTitle.textContent = cfg.url ? 'Sign in to sync' : 'Local fallback active';
+          noticeSub.textContent = cfg.url
+            ? 'Open Settings to sign in with your couple account.'
+            : 'Lists & photos stay local until Supabase is connected.';
+          document.getElementById('auth-signed-out').style.display = 'block';
+          document.getElementById('auth-signed-in').style.display = 'none';
         }
       }
 
-      // -------------------------------------------------------
-      // NAVIGATION
-      // -------------------------------------------------------
-      function switchTab(tabId) {
-        activeTab = tabId;
-        document.querySelectorAll('.tab-pane').forEach(function (el) {
-          el.classList.add('hidden');
+      function switchTab(tab) {
+        activeTab = tab;
+        const idx = Math.max(0, TABS.indexOf(tab));
+        document.getElementById('dock-thumb').style.transform = `translateX(${idx * 100}%)`;
+        document.querySelectorAll('.dock-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === tab);
         });
-        const target = document.getElementById('tab-' + tabId);
-        if (target) target.classList.remove('hidden');
-
-        document.querySelectorAll('.nav-btn').forEach(function (btn) {
-          const isMatch = btn.dataset.tab === tabId;
-          btn.classList.toggle('text-rose-400', isMatch);
-          btn.classList.toggle('text-slate-400', !isMatch);
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('is-active', panel.id === `panel-${tab}`);
         });
       }
 
-      document.querySelectorAll('.nav-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          switchTab(btn.dataset.tab);
-        });
-      });
+      function renderRadar() {
+        const meEl = document.getElementById('me-coords');
+        const partnerEl = document.getElementById('partner-coords');
+        const readout = document.getElementById('distance-readout');
+        const status = document.getElementById('distance-status');
+        const timeEl = document.getElementById('partner-location-time');
+        const accEl = document.getElementById('partner-accuracy');
+        const avatarP = document.getElementById('avatar-partner');
+        const line = document.getElementById('radar-connector');
 
-      // -------------------------------------------------------
-      // SUPABASE INIT & REALTIME
-      // -------------------------------------------------------
-      async function initSupabase() {
-        if (realtimeChannel && supabaseClient) {
-          try { await supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
-          realtimeChannel = null;
+        meEl.textContent = myLoc ? `${myLoc.latitude.toFixed(4)}, ${myLoc.longitude.toFixed(4)}` : 'Locating…';
+
+        if (!partnerLoc) {
+          partnerEl.textContent = 'Waiting…';
+          timeEl.textContent = 'No partner fix yet';
+          accEl.textContent = '—';
+          avatarP.style.display = 'none';
+          line.style.display = 'none';
+          readout.textContent = '-- km';
+          status.textContent = myLoc ? 'Waiting for partner GPS' : 'Waiting for live GPS on both phones';
+          return;
         }
 
-        supabaseClient = null;
-        currentUser = null;
-        const cfg = loadConfig();
+        partnerEl.textContent = `${partnerLoc.latitude.toFixed(4)}, ${partnerLoc.longitude.toFixed(4)}`;
+        timeEl.textContent = `Updated at ${fmtTime(partnerLoc.updated_at)}`;
+        accEl.textContent = partnerLoc.accuracy != null ? `±${Math.round(partnerLoc.accuracy)} m` : '';
 
-        if (cfg.url && cfg.key && window.supabase && typeof window.supabase.createClient === 'function') {
-          try {
-            supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-            const sessionRes = await supabaseClient.auth.getSession();
-            currentUser = sessionRes.data && sessionRes.data.session ? sessionRes.data.session.user : null;
+        if (!myLoc) {
+          readout.textContent = '-- km';
+          status.textContent = 'Enable GPS on your phone to compute distance';
+          avatarP.style.display = 'none';
+          line.style.display = 'none';
+          return;
+        }
 
-            supabaseClient.auth.onAuthStateChange(async function (_event, session) {
-              currentUser = session ? session.user : null;
-              updateConnectionUI();
-              if (currentUser) {
-                await fetchAllData();
-                subscribeRealtime();
-                if (myLocation) {
-                  await upsertMyLocation(myLocation);
-                }
-              } else {
-                partnerLocation = null;
-                photosList = [];
-                listItems = [];
-                renderDistance();
-                renderPhotos();
-                renderLists();
-              }
-            });
+        const km = haversineKm(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude);
+        readout.textContent = km < 1 ? `${Math.max(1, Math.round(km * 1000))} m` : `${km.toFixed(1)} km`;
+        status.textContent = km < 0.1 ? 'Right next to each other' : 'Live Haversine distance';
 
-            if (currentUser) {
-              await fetchAllData();
-              subscribeRealtime();
+        const stage = document.getElementById('radar-stage');
+        const size = stage.clientWidth || 320;
+        const center = size / 2;
+        const maxRadius = size * 0.41;
+        const norm = Math.min(1, Math.log10(km * 10 + 1) / Math.log10(5001));
+        const r = Math.max(size * 0.18, norm * maxRadius);
+        const rad = (bearingDeg(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude) - 90) * Math.PI / 180;
+        const px = center + Math.cos(rad) * r;
+        const py = center + Math.sin(rad) * r;
+
+        avatarP.style.display = 'flex';
+        avatarP.style.left = `${px}px`;
+        avatarP.style.top = `${py}px`;
+
+        const angle = Math.atan2(py - center, px - center) * 180 / Math.PI;
+        line.style.display = 'block';
+        line.style.width = `${r}px`;
+        line.style.transform = `rotate(${angle}deg)`;
+      }
+
+      function renderPhotos() {
+        const feed = document.getElementById('photos-feed');
+        if (!photos.length) {
+          feed.innerHTML = '<div class="empty-card">No daily photos yet. Tap the camera above to share one.</div>';
+          return;
+        }
+
+        const partnerLabel = partnerMode === 'him' ? 'Him' : 'Her';
+        feed.innerHTML = photos.map(p => {
+          const isMe = currentUser ? p.user_id === currentUser.id : true;
+          const badge = isMe ? 'Me' : partnerLabel;
+          return `
+            <article class="polaroid">
+              <div class="polaroid-tape"></div>
+              <div class="polaroid-frame">
+                <span class="polaroid-badge">${esc(badge)}</span>
+                ${p.url
+                  ? `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Daily photo')}" />`
+                  : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:12px;color:var(--ink-muted);">Private photo (sign in)</div>`}
+              </div>
+              <div class="polaroid-footer">
+                <div class="polaroid-caption">${esc(p.caption || 'Today')}</div>
+                <div class="polaroid-time">${esc(fmtTime(p.created_at))}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderLists() {
+        ensureListsFromItems();
+        if (!listsDef.some(l => l.id === activeCat)) {
+          activeCat = listsDef[0]?.id || 'date-ideas';
+        }
+        const activeList = listsDef.find(l => l.id === activeCat) || DEFAULT_LISTS[0];
+
+        const pillsEl = document.getElementById('lists-pills');
+        pillsEl.innerHTML = listsDef.map(l => `
+          <button class="list-pill ${l.id === activeCat ? 'is-active' : ''}" data-cat="${esc(l.id)}" type="button" role="tab" aria-selected="${l.id === activeCat}">
+            ${esc(l.title)}
+          </button>
+        `).join('');
+
+        pillsEl.querySelectorAll('.list-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCat = btn.dataset.cat;
+            closeListMetaForm();
+            renderLists();
+          });
+        });
+
+        document.getElementById('list-title-input').placeholder = `Add to ${activeList.title}...`;
+        document.getElementById('list-heading').textContent = activeList.title;
+        document.getElementById('delete-list-btn').style.display = activeList.isDefault ? 'none' : 'grid';
+
+        const filtered = listItems
+          .filter(item => normalizeCategory(item.category) === activeCat)
+          .sort((a, b) => Number(a.done) - Number(b.done));
+        const doneCount = filtered.filter(i => i.done).length;
+        document.getElementById('list-count').textContent = `${doneCount} / ${filtered.length} done`;
+
+        const container = document.getElementById('list-items');
+        if (!filtered.length) {
+          container.innerHTML = `<div class="empty-card">Nothing in ${esc(activeList.title)} yet.</div>`;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+          <div class="list-row ${item.done ? 'is-done' : ''}">
+            <button class="check-btn ${item.done ? 'is-checked' : ''}" data-toggle="${esc(item.id)}" type="button" aria-label="Toggle item">
+              ${item.done ? '✓' : ''}
+            </button>
+            <div style="flex:1;min-width:0;">
+              <div class="list-title">${esc(item.title)}</div>
+              ${item.note ? `<div class="list-note">${esc(item.note)}</div>` : ''}
+            </div>
+            <button class="del-btn" data-del="${esc(item.id)}" type="button" aria-label="Delete item">
+              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+
+        container.querySelectorAll('[data-toggle]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.toggle;
+            const target = listItems.find(i => String(i.id) === String(id));
+            if (!target) return;
+            target.done = !target.done;
+            renderLists();
+            saveLocalCache();
+            if (supabaseClient && currentUser && hasRemoteListsTable) {
+              await supabaseClient.from('list_items').update({ done: target.done }).eq('id', id);
             }
-          } catch (err) {
-            console.error('Supabase init error:', err);
-          }
-        }
-
-        updateConnectionUI();
-        renderDistance();
-        renderPhotos();
-        renderLists();
-      }
-
-      async function fetchAllData() {
-        if (!supabaseClient || !currentUser) return;
-        await Promise.all([fetchLocations(), fetchPhotos(), fetchListItems()]);
-      }
-
-      function subscribeRealtime() {
-        if (!supabaseClient || !currentUser) return;
-        if (realtimeChannel) {
-          try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
-        }
-
-        realtimeChannel = supabaseClient
-          .channel('couple-realtime')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, function () {
-            fetchLocations();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, function () {
-            fetchPhotos();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, function () {
-            fetchListItems();
-          })
-          .subscribe();
-      }
-
-      // -------------------------------------------------------
-      // TAB 1: LIVE GPS DISTANCE
-      // -------------------------------------------------------
-      async function fetchLocations() {
-        if (!supabaseClient || !currentUser) return;
-        const res = await supabaseClient.from('locations').select('*');
-        if (res.error || !Array.isArray(res.data)) return;
-
-        res.data.forEach(function (row) {
-          const entry = {
-            latitude: Number(row.latitude),
-            longitude: Number(row.longitude),
-            accuracy: row.accuracy != null ? Number(row.accuracy) : null,
-            updated_at: row.updated_at
-          };
-          if (row.user_id === currentUser.id) {
-            myLocation = entry;
-          } else {
-            partnerLocation = entry;
-          }
+          });
         });
-        renderDistance();
-      }
 
-      async function upsertMyLocation(loc) {
-        if (!supabaseClient || !currentUser || !loc) return;
-        await supabaseClient.from('locations').upsert({
-          user_id: currentUser.id,
-          latitude: loc.latitude,
-          longitude: loc.longitude,
-          accuracy: loc.accuracy,
-          updated_at: new Date().toISOString()
+        container.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.del;
+            listItems = listItems.filter(i => String(i.id) !== String(id));
+            renderLists();
+            saveLocalCache();
+            if (supabaseClient && currentUser && hasRemoteListsTable) {
+              await supabaseClient.from('list_items').delete().eq('id', id);
+            }
+          });
         });
       }
 
-      function renderDistance() {
-        const valEl = document.getElementById('distance-value');
-        const unitEl = document.getElementById('distance-unit');
-        const badgeEl = document.getElementById('distance-badge');
-        const captionEl = document.getElementById('distance-caption');
-        const pin = document.getElementById('radar-partner-pin');
-
-        const youCoords = document.getElementById('you-coords');
-        const youMeta = document.getElementById('you-meta');
-        const partnerCoords = document.getElementById('partner-coords');
-        const partnerMeta = document.getElementById('partner-meta');
-
-        if (myLocation) {
-          youCoords.textContent = myLocation.latitude.toFixed(4) + ', ' + myLocation.longitude.toFixed(4);
-          const acc = myLocation.accuracy != null ? '±' + Math.round(myLocation.accuracy) + 'm · ' : '';
-          youMeta.textContent = acc + formatTime(myLocation.updated_at);
-        } else {
-          youCoords.textContent = 'No GPS fix yet';
-          youMeta.textContent = '—';
-        }
-
-        if (partnerLocation) {
-          partnerCoords.textContent = partnerLocation.latitude.toFixed(4) + ', ' + partnerLocation.longitude.toFixed(4);
-          const accP = partnerLocation.accuracy != null ? '±' + Math.round(partnerLocation.accuracy) + 'm · ' : '';
-          partnerMeta.textContent = accP + formatTime(partnerLocation.updated_at);
-        } else {
-          partnerCoords.textContent = 'Awaiting partner';
-          partnerMeta.textContent = '—';
-        }
-
-        if (!myLocation || !partnerLocation) {
-          valEl.textContent = '--';
-          unitEl.textContent = 'km';
-          badgeEl.textContent = myLocation ? 'Waiting for Partner GPS' : 'Waiting for Live GPS';
-          captionEl.textContent = currentUser
-            ? 'Distance updates automatically when both phones share GPS'
-            : 'Sign in via the gear icon to sync live coordinates';
-          pin.classList.add('hidden');
-          return;
-        }
-
-        const km = haversineKm(
-          myLocation.latitude,
-          myLocation.longitude,
-          partnerLocation.latitude,
-          partnerLocation.longitude
-        );
-
-        let displayVal, displayUnit, status;
-        if (km < 1) {
-          displayVal = Math.max(1, Math.round(km * 1000));
-          displayUnit = 'm';
-          status = km < 0.08 ? 'Right Next to Each Other' : 'Very Close By';
-        } else if (km < 25) {
-          displayVal = km.toFixed(1);
-          displayUnit = 'km';
-          status = 'Same City';
-        } else {
-          displayVal = Math.round(km);
-          displayUnit = 'km';
-          status = km < 100 ? 'Short Drive Apart' : 'Long Distance';
-        }
-
-        valEl.textContent = displayVal;
-        unitEl.textContent = displayUnit;
-        badgeEl.textContent = status;
-        captionEl.textContent = 'Live Haversine distance (approx.)';
-
-        const normalized = Math.min(1, Math.log10(km * 10 + 1) / Math.log10(5001));
-        const angle = -Math.PI / 4;
-        const radiusPct = 12 + normalized * 34;
-        pin.classList.remove('hidden');
-        pin.style.left = 'calc(' + (50 + Math.cos(angle) * radiusPct) + '% - 14px)';
-        pin.style.top = 'calc(' + (50 + Math.sin(angle) * radiusPct) + '% - 14px)';
+      const listModal = document.getElementById('list-modal');
+      function openListModal(mode) {
+        listModalMode = mode;
+        const activeList = lists.find(l => String(l.id) === String(activeListId));
+        document.getElementById('list-modal-title').textContent = mode === 'rename' ? 'Rename List' : 'New List';
+        document.getElementById('save-list-modal-btn').textContent = mode === 'rename' ? 'Save Name' : 'Create List';
+        document.getElementById('list-name-input').value = mode === 'rename' && activeList ? activeList.title : '';
+        listModal.classList.add('is-open');
+        setTimeout(() => document.getElementById('list-name-input').focus(), 50);
       }
 
-      function onGpsSuccess(pos) {
-        myLocation = {
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-          updated_at: new Date().toISOString()
-        };
-        document.getElementById('gps-feedback').textContent = 'Live GPS active (±' + Math.round(pos.coords.accuracy) + 'm)';
-        renderDistance();
-        upsertMyLocation(myLocation);
+      function closeListModal() {
+        listModal.classList.remove('is-open');
       }
 
-      function onGpsError(err) {
-        const msg = err && err.code === 1
-          ? 'Location permission denied. Enable GPS for this site.'
-          : 'Could not acquire GPS signal. Tap Refresh GPS.';
-        document.getElementById('gps-feedback').textContent = msg;
-      }
+      document.getElementById('close-list-modal-btn').addEventListener('click', closeListModal);
+      document.getElementById('cancel-list-modal-btn').addEventListener('click', closeListModal);
+      listModal.addEventListener('click', e => { if (e.target === listModal) closeListModal(); });
 
-      function startWatchingGps() {
-        if (!navigator.geolocation) {
-          document.getElementById('gps-feedback').textContent = 'Geolocation is not supported in this browser.';
-          return;
-        }
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-        watchId = navigator.geolocation.watchPosition(onGpsSuccess, onGpsError, {
-          enableHighAccuracy: true,
-          maximumAge: 15000,
-          timeout: 15000
-        });
-      }
-
-      document.getElementById('refresh-gps-btn').addEventListener('click', function () {
-        const btnText = document.getElementById('refresh-gps-text');
-        const feedback = document.getElementById('gps-feedback');
-        if (!navigator.geolocation) {
-          feedback.textContent = 'Geolocation unsupported.';
-          return;
-        }
-        btnText.textContent = 'Updating...';
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
-            btnText.textContent = 'Refresh GPS';
-            onGpsSuccess(pos);
-            fetchLocations();
-          },
-          function (err) {
-            btnText.textContent = 'Refresh GPS';
-            onGpsError(err);
-          },
-          { enableHighAccuracy: true, timeout: 12000 }
-        );
+      document.getElementById('rename-list-btn').addEventListener('click', () => {
+        openListModal('rename');
       });
 
-      // -------------------------------------------------------
-      // TAB 2: DAILY PHOTOS (PRIVATE BUCKET + SIGNED URLS)
-      // -------------------------------------------------------
-      function compressImage(file, maxWidth, quality) {
-        return new Promise(function (resolve, reject) {
+      document.getElementById('delete-list-btn').addEventListener('click', async () => {
+        if (lists.length <= 1) return;
+        const targetId = activeListId;
+        lists = lists.filter(l => String(l.id) !== String(targetId));
+        listItems = listItems.filter(i => String(i.list_id || i.category) !== String(targetId));
+        activeListId = lists[0].id;
+        saveLocalCache();
+        renderLists();
+        if (supabaseClient && currentUser && hasRemoteListsTable) {
+          await supabaseClient.from('lists').delete().eq('id', targetId);
+        }
+      });
+
+      document.getElementById('list-name-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const title = document.getElementById('list-name-input').value.trim();
+        if (!title) return;
+
+        if (listModalMode === 'rename') {
+          const target = lists.find(l => String(l.id) === String(activeListId));
+          if (target) {
+            target.title = title;
+            saveLocalCache();
+            renderLists();
+            if (supabaseClient && currentUser && hasRemoteListsTable) {
+              await supabaseClient.from('lists').update({ title }).eq('id', target.id);
+            }
+          }
+        } else {
+          if (supabaseClient && currentUser && hasRemoteListsTable) {
+            const { data, error } = await supabaseClient
+              .from('lists')
+              .insert({ user_id: currentUser.id, title })
+              .select()
+              .single();
+            if (!error && data) {
+              lists.push({ id: data.id, title: data.title });
+              activeListId = data.id;
+            } else {
+              const localId = `list-${Date.now()}`;
+              lists.push({ id: localId, title });
+              activeListId = localId;
+            }
+          } else {
+            const localId = `list-${Date.now()}`;
+            lists.push({ id: localId, title });
+            activeListId = localId;
+          }
+          saveLocalCache();
+          renderLists();
+        }
+        closeListModal();
+      });
+        });
+
+        container.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.del;
+            listItems = listItems.filter(i => String(i.id) !== String(id));
+            renderLists();
+            saveLocalCache();
+            if (supabaseClient && currentUser) {
+              await supabaseClient.from('list_items').delete().eq('id', id);
+            }
+          });
+        });
+      }
+
+      async function compressImage(file, maxWidth = 960, quality = 0.74) {
+        return new Promise((resolve, reject) => {
           const reader = new FileReader();
-          reader.onload = function (e) {
+          reader.onload = () => {
             const img = new Image();
-            img.onload = function () {
+            img.onload = () => {
               let w = img.width;
               let h = img.height;
               if (w > maxWidth) {
@@ -878,370 +1752,415 @@ with check (bucket_id = 'couple-photos' and auth.uid() in ('YOUR_USER_UUID'::uui
               const canvas = document.createElement('canvas');
               canvas.width = w;
               canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               resolve(canvas.toDataURL('image/jpeg', quality));
             };
             img.onerror = reject;
-            img.src = e.target.result;
+            img.src = reader.result;
           };
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
       }
 
+      async function fetchLocations() {
+        if (!supabaseClient || !currentUser) return;
+        const { data } = await supabaseClient.from('locations').select('*');
+        if (!Array.isArray(data)) return;
+        data.forEach(row => {
+          const loc = {
+            latitude: Number(row.latitude),
+            longitude: Number(row.longitude),
+            accuracy: row.accuracy != null ? Number(row.accuracy) : null,
+            updated_at: row.updated_at
+          };
+          if (row.user_id === currentUser.id) myLoc = loc;
+          else partnerLoc = loc;
+        });
+        renderRadar();
+      }
+
+      async function upsertMyLoc() {
+        if (!supabaseClient || !currentUser || !myLoc) return;
+        await supabaseClient.from('locations').upsert({
+          user_id: currentUser.id,
+          latitude: myLoc.latitude,
+          longitude: myLoc.longitude,
+          accuracy: myLoc.accuracy,
+          updated_at: new Date().toISOString()
+        });
+      }
+
       async function fetchPhotos() {
         if (!supabaseClient || !currentUser) return;
-        const res = await supabaseClient
-          .from('photos')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(20);
-
-        if (res.error || !Array.isArray(res.data)) return;
-
-        const hydrated = await Promise.all(
-          res.data.map(async function (row) {
-            let signedUrl = '';
-            if (row.storage_path) {
-              const sRes = await supabaseClient.storage
-                .from(BUCKET_NAME)
-                .createSignedUrl(row.storage_path, 3600);
-              if (sRes.data && sRes.data.signedUrl) {
-                signedUrl = sRes.data.signedUrl;
-              }
-            }
-            return {
-              id: row.id,
-              user_id: row.user_id,
-              caption: row.caption || '',
-              created_at: row.created_at,
-              signedUrl: signedUrl
-            };
-          })
-        );
-
-        photosList = hydrated;
+        const { data } = await supabaseClient.from('photos').select('*').order('created_at', { ascending: false }).limit(20);
+        if (!Array.isArray(data)) return;
+        photos = await Promise.all(data.map(async row => {
+          let url = '';
+          if (row.storage_path) {
+            const signed = await supabaseClient.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
+            url = signed.data?.signedUrl || '';
+          }
+          return { id: row.id, user_id: row.user_id, caption: row.caption || '', created_at: row.created_at, url };
+        }));
         renderPhotos();
       }
 
-      function renderPhotos() {
-        const feed = document.getElementById('photos-feed');
-        if (!currentUser) {
-          feed.innerHTML = '<div class="glass rounded-3xl p-8 text-center"><p class="text-xs text-slate-400">Sign in via the gear icon to view and upload private daily photos.</p></div>';
-          return;
-        }
-        if (photosList.length === 0) {
-          feed.innerHTML = '<div class="glass rounded-3xl p-8 text-center"><p class="text-xs text-slate-400">No photos yet. Upload your first photo of the day above!</p></div>';
-          return;
-        }
-
-        feed.innerHTML = photosList.map(function (p) {
-          const isMe = currentUser && p.user_id === currentUser.id;
-          const badgeClass = isMe ? 'bg-rose-500' : 'bg-indigo-500';
-          const badgeLetter = isMe ? 'M' : 'H';
-          const authorLabel = isMe ? 'You' : 'Partner';
-          return (
-            '<article class="glass rounded-3xl p-3.5 space-y-2.5">' +
-              '<div class="flex items-center justify-between px-1">' +
-                '<div class="flex items-center gap-2">' +
-                  '<span class="w-6 h-6 rounded-full ' + badgeClass + ' text-white text-[10px] font-bold flex items-center justify-center">' + badgeLetter + '</span>' +
-                  '<span class="text-xs font-semibold text-white">' + authorLabel + '</span>' +
-                '</div>' +
-                '<span class="text-[10px] text-slate-400">' + escapeHtml(formatTime(p.created_at)) + '</span>' +
-              '</div>' +
-              (p.signedUrl
-                ? '<div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-black/30"><img src="' + escapeHtml(p.signedUrl) + '" alt="Daily photo" class="w-full h-full object-cover" /></div>'
-                : '<div class="w-full aspect-[4/3] rounded-2xl bg-white/5 flex items-center justify-center text-[11px] text-slate-400">Could not generate signed URL</div>') +
-              (p.caption ? '<p class="text-xs text-slate-200 px-1">' + escapeHtml(p.caption) + '</p>' : '') +
-            '</article>'
-          );
-        }).join('');
-      }
-
-      document.getElementById('photo-file-input').addEventListener('change', async function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const feedback = document.getElementById('photo-feedback');
-        feedback.classList.remove('hidden');
-        feedback.textContent = 'Compressing photo...';
-        try {
-          pendingPhotoDataUrl = await compressImage(file, 900, 0.72);
-          document.getElementById('photo-pending-thumb').src = pendingPhotoDataUrl;
-          document.getElementById('photo-preview-bar').classList.remove('hidden');
-          feedback.classList.add('hidden');
-        } catch (err) {
-          feedback.textContent = 'Could not read image file.';
-        }
-      });
-
-      document.getElementById('cancel-photo-btn').addEventListener('click', function () {
-        pendingPhotoDataUrl = null;
-        document.getElementById('photo-file-input').value = '';
-        document.getElementById('photo-preview-bar').classList.add('hidden');
-      });
-
-      document.getElementById('upload-photo-btn').addEventListener('click', async function () {
-        const feedback = document.getElementById('photo-feedback');
-        if (!supabaseClient || !currentUser) {
-          feedback.classList.remove('hidden');
-          feedback.textContent = 'Please configure Supabase and sign in first (gear icon).';
-          return;
-        }
-        if (!pendingPhotoDataUrl) return;
-
-        const captionInput = document.getElementById('photo-caption-input');
-        const caption = captionInput.value.trim();
-
-        feedback.classList.remove('hidden');
-        feedback.textContent = 'Uploading to private bucket...';
-
-        try {
-          const blob = await (await fetch(pendingPhotoDataUrl)).blob();
-          const path = currentUser.id + '/' + Date.now() + '.jpg';
-
-          const upRes = await supabaseClient.storage
-            .from(BUCKET_NAME)
-            .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-          if (upRes.error) throw upRes.error;
-
-          const dbRes = await supabaseClient.from('photos').insert({
-            user_id: currentUser.id,
-            storage_path: path,
-            caption: caption
-          });
-          if (dbRes.error) throw dbRes.error;
-
-          pendingPhotoDataUrl = null;
-          captionInput.value = '';
-          document.getElementById('photo-file-input').value = '';
-          document.getElementById('photo-preview-bar').classList.add('hidden');
-          feedback.textContent = 'Uploaded securely!';
-          await fetchPhotos();
-        } catch (err) {
-          feedback.textContent = 'Upload failed: ' + (err.message || 'Check bucket & RLS policies');
-        }
-      });
-
-      // -------------------------------------------------------
-      // TAB 3: SHARED LISTS
-      // -------------------------------------------------------
-      const listMeta = {
-        dates: { heading: 'Date Ideas', placeholder: 'Add a new date idea...' },
-        movies: { heading: 'Movies', placeholder: 'Add a movie to watch...' },
-        series: { heading: 'Series', placeholder: 'Add a series to watch...' }
-      };
-
-      async function fetchListItems() {
+      async function fetchLists() {
         if (!supabaseClient || !currentUser) return;
-        const res = await supabaseClient
-          .from('list_items')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (res.error || !Array.isArray(res.data)) return;
-        listItems = res.data;
+        const { data } = await supabaseClient.from('list_items').select('*').order('created_at', { ascending: false });
+        if (!Array.isArray(data)) return;
+        listItems = data.map(item => ({ ...item, category: normalizeCategory(item.category) }));
+        ensureListsFromItems();
+        saveLocalCache();
         renderLists();
       }
 
-      function renderLists() {
-        document.querySelectorAll('.list-subtab').forEach(function (btn) {
-          const active = btn.dataset.listTab === activeListTab;
-          btn.classList.toggle('bg-white/15', active);
-          btn.classList.toggle('text-white', active);
-          btn.classList.toggle('text-slate-400', !active);
-        });
-
-        document.getElementById('list-heading').textContent = listMeta[activeListTab].heading;
-        document.getElementById('list-title-input').placeholder = listMeta[activeListTab].placeholder;
-
-        const filtered = listItems.filter(function (i) { return i.category === activeListTab; });
-        const doneCount = filtered.filter(function (i) { return i.done; }).length;
-        document.getElementById('list-counter').textContent = doneCount + ' / ' + filtered.length + ' done';
-
-        const container = document.getElementById('list-items-container');
-        if (!currentUser) {
-          container.innerHTML = '<div class="glass rounded-3xl p-8 text-center"><p class="text-xs text-slate-400">Sign in via the gear icon to sync your shared lists.</p></div>';
-          return;
+      async function initSupabase() {
+        if (realtimeChannel && supabaseClient) {
+          try { await supabaseClient.removeChannel(realtimeChannel); } catch {}
+          realtimeChannel = null;
         }
-        if (filtered.length === 0) {
-          container.innerHTML = '<div class="glass rounded-3xl p-8 text-center"><p class="text-xs text-slate-400">Nothing here yet — add your first item above!</p></div>';
-          return;
+        supabaseClient = null;
+        currentUser = null;
+
+        const cfg = loadCfg();
+        if (cfg.url && cfg.key && window.supabase?.createClient) {
+          try {
+            supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+            const { data } = await supabaseClient.auth.getSession();
+            currentUser = data?.session?.user || null;
+
+            supabaseClient.auth.onAuthStateChange(async (_evt, session) => {
+              currentUser = session?.user || null;
+              updateSyncUI();
+              if (currentUser) {
+                await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
+                await upsertMyLoc();
+                realtimeChannel = supabaseClient
+                  .channel('her-v2-sync')
+                  .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, fetchLocations)
+                  .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, fetchPhotos)
+                  .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, fetchLists)
+                  .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, fetchLists)
+                  .subscribe();
+              } else {
+                renderPhotos();
+                renderLists();
+              }
+            });
+
+            if (currentUser) {
+              await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
+              realtimeChannel = supabaseClient
+                .channel('her-v2-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, fetchLocations)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, fetchPhotos)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'lists' }, fetchLists)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, fetchLists)
+                .subscribe();
+            }
+          } catch (e) {
+            console.error(e);
+          }
         }
-
-        const sorted = filtered.slice().sort(function (a, b) {
-          return Number(a.done) - Number(b.done);
-        });
-
-        container.innerHTML = sorted.map(function (item) {
-          return (
-            '<div class="glass rounded-2xl p-3.5 flex items-center gap-3 ' + (item.done ? 'opacity-60' : '') + '">' +
-              '<button data-toggle-id="' + escapeHtml(item.id) + '" class="shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition ' +
-                (item.done ? 'bg-rose-500 border-rose-500 text-white' : 'border-white/25 hover:border-rose-400') + '">' +
-                (item.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
-              '</button>' +
-              '<div class="flex-1 min-w-0">' +
-                '<p class="text-sm font-medium text-white leading-snug ' + (item.done ? 'line-through text-slate-400' : '') + '">' + escapeHtml(item.title) + '</p>' +
-                (item.note ? '<p class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(item.note) + '</p>' : '') +
-              '</div>' +
-              '<button data-delete-id="' + escapeHtml(item.id) + '" class="shrink-0 p-1.5 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete">' +
-                '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
-              '</button>' +
-            '</div>'
-          );
-        }).join('');
-
-        container.querySelectorAll('[data-toggle-id]').forEach(function (btn) {
-          btn.addEventListener('click', async function () {
-            const id = btn.dataset.toggleId;
-            const item = listItems.find(function (i) { return String(i.id) === String(id); });
-            if (!item || !supabaseClient) return;
-            await supabaseClient.from('list_items').update({ done: !item.done }).eq('id', id);
-            fetchListItems();
-          });
-        });
-
-        container.querySelectorAll('[data-delete-id]').forEach(function (btn) {
-          btn.addEventListener('click', async function () {
-            const id = btn.dataset.deleteId;
-            if (!supabaseClient) return;
-            await supabaseClient.from('list_items').delete().eq('id', id);
-            fetchListItems();
-          });
-        });
+        updateSyncUI();
       }
 
-      document.querySelectorAll('.list-subtab').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activeListTab = btn.dataset.listTab;
-          renderLists();
-        });
-      });
-
-      document.getElementById('add-list-form').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        const fb = document.getElementById('list-feedback');
-        fb.classList.add('hidden');
-        if (!supabaseClient || !currentUser) {
-          fb.textContent = 'Please configure Supabase and sign in first (gear icon).';
-          fb.classList.remove('hidden');
+      function startLiveGps() {
+        if (!navigator.geolocation) {
+          document.getElementById('gps-feedback').textContent = 'Geolocation not supported in this browser.';
           return;
         }
-        const titleInput = document.getElementById('list-title-input');
-        const noteInput = document.getElementById('list-note-input');
-        const title = titleInput.value.trim();
-        if (!title) return;
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        watchId = navigator.geolocation.watchPosition(
+          pos => {
+            myLoc = {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              updated_at: new Date().toISOString()
+            };
+            document.getElementById('gps-feedback').textContent = `GPS locked (±${Math.round(pos.coords.accuracy)} m)`;
+            renderRadar();
+            upsertMyLoc();
+          },
+          err => {
+            document.getElementById('gps-feedback').textContent =
+              err.code === 1 ? 'Location permission denied.' : 'Unable to lock GPS signal.';
+          },
+          { enableHighAccuracy: true, maximumAge: 15000, timeout: 15000 }
+        );
+      }
 
-        const res = await supabaseClient.from('list_items').insert({
-          user_id: currentUser.id,
-          category: activeListTab,
-          title: title,
-          note: noteInput.value.trim(),
-          done: false
-        });
-        if (res.error) {
-          fb.textContent = res.error.message;
-          fb.classList.remove('hidden');
-        } else {
-          titleInput.value = '';
-          noteInput.value = '';
-          fetchListItems();
+      // Event wiring
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      const listMetaForm = document.getElementById('list-meta-form');
+      const listMetaInput = document.getElementById('list-meta-input');
+      const listMetaSubmit = document.getElementById('list-meta-submit');
+
+      function openListMetaForm(mode) {
+        listMetaMode = mode;
+        const activeList = listsDef.find(l => l.id === activeCat);
+        listMetaInput.value = mode === 'rename' ? (activeList?.title || '') : '';
+        listMetaInput.placeholder = mode === 'rename' ? 'New list title...' : 'New list name (e.g. Travel)...';
+        listMetaSubmit.textContent = mode === 'rename' ? 'Rename' : 'Create';
+        listMetaForm.classList.add('is-open');
+        listMetaInput.focus();
+      }
+
+      function closeListMetaForm() {
+        listMetaMode = null;
+        listMetaForm.classList.remove('is-open');
+        listMetaInput.value = '';
+      }
+
+      document.getElementById('new-list-btn').addEventListener('click', () => openListMetaForm('create'));
+      document.getElementById('edit-list-btn').addEventListener('click', () => openListMetaForm('rename'));
+      document.getElementById('list-meta-cancel').addEventListener('click', closeListMetaForm);
+
+      listMetaForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = listMetaInput.value.trim();
+        if (!title) return;
+        if (listMetaMode === 'create') {
+          const id = slugifyListId(title);
+          listsDef.push({ id, title, isDefault: false });
+          activeCat = id;
+        } else if (listMetaMode === 'rename') {
+          const target = listsDef.find(l => l.id === activeCat);
+          if (target) target.title = title;
+        }
+        saveListsDef();
+        closeListMetaForm();
+        renderLists();
+      });
+
+      document.getElementById('delete-list-btn').addEventListener('click', async () => {
+        const target = listsDef.find(l => l.id === activeCat);
+        if (!target || target.isDefault) return;
+        const toDeleteIds = listItems.filter(i => normalizeCategory(i.category) === target.id).map(i => i.id);
+        listsDef = listsDef.filter(l => l.id !== target.id);
+        listItems = listItems.filter(i => normalizeCategory(i.category) !== target.id);
+        activeCat = listsDef[0]?.id || 'date-ideas';
+        saveListsDef();
+        saveLocalCache();
+        closeListMetaForm();
+        renderLists();
+        if (supabaseClient && currentUser && toDeleteIds.length) {
+          await supabaseClient.from('list_items').delete().eq('category', target.id);
         }
       });
 
-      // -------------------------------------------------------
-      // MODALS: SETTINGS & LOGIN / INFO
-      // -------------------------------------------------------
-      const settingsModal = document.getElementById('settings-modal');
-      const infoModal = document.getElementById('info-modal');
-
-      function openSettings() {
-        const cfg = loadConfig();
+      const modal = document.getElementById('settings-modal');
+      function openModal() {
+        const cfg = loadCfg();
         document.getElementById('cfg-url').value = cfg.url || '';
         document.getElementById('cfg-key').value = cfg.key || '';
-        document.getElementById('config-feedback').classList.add('hidden');
-        document.getElementById('auth-feedback').classList.add('hidden');
-        settingsModal.classList.remove('hidden');
+        modal.classList.add('is-open');
       }
+      document.getElementById('open-settings-btn').addEventListener('click', openModal);
+      document.getElementById('notice-open-btn').addEventListener('click', openModal);
+      document.getElementById('close-settings-btn').addEventListener('click', () => modal.classList.remove('is-open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('is-open'); });
 
-      document.getElementById('open-settings-btn').addEventListener('click', openSettings);
-      document.getElementById('banner-gear-btn').addEventListener('click', openSettings);
-      document.getElementById('close-settings-btn').addEventListener('click', function () {
-        settingsModal.classList.add('hidden');
+      document.getElementById('mode-her-btn').addEventListener('click', () => {
+        partnerMode = 'her';
+        localStorage.setItem(STORAGE_MODE, partnerMode);
+        applyPartnerModeUI();
+        renderRadar();
+        renderPhotos();
       });
-      settingsModal.addEventListener('click', function (e) {
-        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      document.getElementById('mode-him-btn').addEventListener('click', () => {
+        partnerMode = 'him';
+        localStorage.setItem(STORAGE_MODE, partnerMode);
+        applyPartnerModeUI();
+        renderRadar();
+        renderPhotos();
       });
 
-      document.getElementById('config-form').addEventListener('submit', async function (e) {
+      document.getElementById('config-form').addEventListener('submit', async e => {
         e.preventDefault();
-        const url = document.getElementById('cfg-url').value.trim();
-        const key = document.getElementById('cfg-key').value.trim();
-        saveConfig({ url: url, key: key });
-        const fb = document.getElementById('config-feedback');
-        fb.textContent = 'Saved! You can now sign in below.';
-        fb.classList.remove('hidden');
+        saveCfg({
+          url: document.getElementById('cfg-url').value.trim(),
+          key: document.getElementById('cfg-key').value.trim()
+        });
+        document.getElementById('cfg-feedback').textContent = 'Saved. Now sign in below.';
         await initSupabase();
       });
 
-      document.getElementById('clear-config-btn').addEventListener('click', async function () {
-        saveConfig({ url: '', key: '' });
+      document.getElementById('clear-cfg-btn').addEventListener('click', async () => {
+        saveCfg({ url: '', key: '' });
         document.getElementById('cfg-url').value = '';
         document.getElementById('cfg-key').value = '';
+        document.getElementById('cfg-feedback').textContent = 'Cleared.';
         await initSupabase();
       });
 
-      document.getElementById('login-form').addEventListener('submit', async function (e) {
+      document.getElementById('login-form').addEventListener('submit', async e => {
         e.preventDefault();
         const fb = document.getElementById('auth-feedback');
-        fb.classList.add('hidden');
-        if (!supabaseClient) {
-          fb.textContent = 'Save your Supabase Project URL and anon key first.';
-          fb.classList.remove('hidden');
-          return;
-        }
-        const email = document.getElementById('login-email').value.trim();
-        const password = document.getElementById('login-password').value;
-        const res = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
-        if (res.error) {
-          fb.textContent = res.error.message;
-          fb.classList.remove('hidden');
-        } else {
+        if (!supabaseClient) { fb.textContent = 'Save Supabase config first.'; return; }
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: document.getElementById('login-email').value.trim(),
+          password: document.getElementById('login-password').value
+        });
+        if (error) fb.textContent = error.message;
+        else {
+          fb.textContent = '';
           document.getElementById('login-password').value = '';
-          settingsModal.classList.add('hidden');
+          modal.classList.remove('is-open');
         }
       });
 
-      document.getElementById('sign-out-btn').addEventListener('click', async function () {
+      document.getElementById('sign-out-btn').addEventListener('click', async () => {
         if (supabaseClient) await supabaseClient.auth.signOut();
       });
 
-      document.getElementById('open-info-btn').addEventListener('click', function () {
-        infoModal.classList.remove('hidden');
-      });
-      document.getElementById('close-info-btn').addEventListener('click', function () {
-        infoModal.classList.add('hidden');
-      });
-      infoModal.addEventListener('click', function (e) {
-        if (e.target === infoModal) infoModal.classList.add('hidden');
-      });
-
-      document.getElementById('copy-sql-btn').addEventListener('click', function () {
-        const sqlText = document.getElementById('sql-code').textContent;
+      document.getElementById('copy-sql-btn').addEventListener('click', () => {
+        const text = document.getElementById('sql-template').textContent;
         const ta = document.createElement('textarea');
-        ta.value = sqlText;
+        ta.value = text;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        const fb = document.getElementById('copy-feedback');
-        fb.classList.remove('hidden');
-        setTimeout(function () { fb.classList.add('hidden'); }, 2200);
+        document.getElementById('copy-sql-btn').textContent = 'Copied';
+        setTimeout(() => { document.getElementById('copy-sql-btn').textContent = 'Copy SQL'; }, 1600);
+      });
+
+      document.getElementById('photo-input').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        pendingPhotoDataUrl = await compressImage(file);
+        document.getElementById('photo-thumb').src = pendingPhotoDataUrl;
+        document.getElementById('photo-preview').classList.add('is-visible');
+      });
+
+      document.getElementById('cancel-upload-btn').addEventListener('click', () => {
+        pendingPhotoDataUrl = null;
+        document.getElementById('photo-input').value = '';
+        document.getElementById('photo-preview').classList.remove('is-visible');
+      });
+
+      document.getElementById('confirm-upload-btn').addEventListener('click', async () => {
+        if (!pendingPhotoDataUrl) return;
+        const caption = document.getElementById('photo-caption').value.trim();
+        const fb = document.getElementById('photo-feedback');
+
+        if (supabaseClient && currentUser) {
+          fb.textContent = 'Uploading to private bucket…';
+          try {
+            const blob = await (await fetch(pendingPhotoDataUrl)).blob();
+            const path = `${currentUser.id}/${Date.now()}.jpg`;
+            const up = await supabaseClient.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+            if (up.error) throw up.error;
+            const ins = await supabaseClient.from('photos').insert({ user_id: currentUser.id, storage_path: path, caption });
+            if (ins.error) throw ins.error;
+            fb.textContent = 'Shared securely.';
+            await fetchPhotos();
+          } catch (err) {
+            fb.textContent = `Upload error: ${err.message || 'Check bucket & RLS'}`;
+            return;
+          }
+        } else {
+          photos.unshift({
+            id: String(Date.now()),
+            user_id: 'local',
+            caption,
+            created_at: new Date().toISOString(),
+            url: pendingPhotoDataUrl,
+            localOnly: true
+          });
+          saveLocalCache();
+          renderPhotos();
+          fb.textContent = 'Saved locally (sign in to sync).';
+        }
+
+        pendingPhotoDataUrl = null;
+        document.getElementById('photo-input').value = '';
+        document.getElementById('photo-caption').value = '';
+        document.getElementById('photo-preview').classList.remove('is-visible');
+      });
+
+      document.getElementById('list-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const titleInput = document.getElementById('list-title-input');
+        const noteInput = document.getElementById('list-note-input');
+        const title = titleInput.value.trim();
+        if (!title) return;
+        const note = noteInput.value.trim();
+
+        if (supabaseClient && currentUser && hasRemoteListsTable) {
+          const { error } = await supabaseClient.from('list_items').insert({
+            user_id: currentUser.id,
+            list_id: activeListId,
+            title,
+            note,
+            done: false
+          });
+          if (error) {
+            document.getElementById('list-feedback').textContent = error.message;
+            return;
+          }
+          await fetchLists();
+        } else {
+          listItems.unshift({
+            id: String(Date.now()),
+            list_id: activeListId,
+            title,
+            note,
+            done: false,
+            created_at: new Date().toISOString()
+          });
+          saveLocalCache();
+          renderLists();
+        }
+
+        document.getElementById('list-feedback').textContent = '';
+        titleInput.value = '';
+        noteInput.value = '';
+      });
+
+      document.getElementById('refresh-gps-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) return;
+        document.getElementById('gps-feedback').textContent = 'Refreshing GPS…';
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            myLoc = {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              updated_at: new Date().toISOString()
+            };
+            renderRadar();
+            upsertMyLoc();
+            fetchLocations();
+            document.getElementById('gps-feedback').textContent = `Updated (±${Math.round(pos.coords.accuracy)} m)`;
+          },
+          err => {
+            document.getElementById('gps-feedback').textContent = err.code === 1 ? 'Location permission denied.' : 'GPS timeout.';
+          },
+          { enableHighAccuracy: true, timeout: 12000 }
+        );
       });
 
       // Boot
+      const cached = loadLocalCache();
+      lists = cached.lists || [...DEFAULT_LISTS];
+      activeListId = lists[0].id;
+      listItems = cached.items || [];
+      photos = (cached.photos || []).filter(p => p.url);
+      applyPartnerModeUI();
       switchTab('distance');
-      startWatchingGps();
+      renderRadar();
+      renderPhotos();
+      renderLists();
+      lucide.createIcons();
+      startLiveGps();
       initSupabase();
     })();
   </script>
