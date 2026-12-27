@@ -422,6 +422,45 @@
       text-overflow: ellipsis;
     }
 
+    /* Cloud Countdown Card inside Distance Tab */
+    .countdown-box {
+      background: var(--soft);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
+    }
+
+    .countdown-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .countdown-readout {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+
+    .countdown-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .countdown-controls .field-input {
+      flex: 1 1 180px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
     .gps-btn {
       width: 100%;
       margin-top: 12px;
@@ -465,19 +504,23 @@
 
     .upload-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
     }
 
     .file-trigger {
-      width: 48px;
       height: 48px;
+      padding: 0 12px;
       border-radius: 16px;
       border: 2px solid var(--ink);
       background: var(--white);
       color: var(--ink);
-      display: grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -533,20 +576,22 @@
       pointer-events: none;
     }
 
+    /* Adaptive aspect-ratio Polaroid frame */
     .polaroid-frame {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
       border-radius: 10px;
       overflow: hidden;
       border: 2px solid var(--ink);
       background: var(--soft);
+      cursor: zoom-in;
     }
 
     .polaroid-frame img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
       display: block;
     }
 
@@ -561,6 +606,7 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--ink);
+      pointer-events: none;
     }
 
     .polaroid-footer {
@@ -590,6 +636,42 @@
       font-size: 11px;
       color: var(--ink-muted);
       white-space: nowrap;
+    }
+
+    /* Lightbox Overlay */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px;
+      background: rgba(34, 38, 66, 0.92);
+      backdrop-filter: blur(6px);
+    }
+    .lightbox-backdrop.is-open { display: flex; }
+
+    .lightbox-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--white);
+      font-size: 13px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 80dvh;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 2px solid var(--soft);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
     }
 
     /* TAB 3: LISTS */
@@ -1036,9 +1118,15 @@
 
         <div class="upload-card">
           <div class="upload-row">
-            <label for="photo-input" class="file-trigger" title="Pick or take a photo">
-              <i data-lucide="camera" style="width:20px;height:20px;"></i>
+            <label for="camera-input" class="file-trigger" title="Take a photo with camera">
+              <i data-lucide="camera" style="width:17px;height:17px;"></i>
+              <span>Take</span>
             </label>
+            <label for="photo-input" class="file-trigger" title="Upload from gallery">
+              <i data-lucide="image-plus" style="width:17px;height:17px;"></i>
+              <span>Upload</span>
+            </label>
+            <input id="camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
             <input id="photo-input" type="file" accept="image/*" style="display:none;" />
             <input id="photo-caption" class="field-input" type="text" maxlength="120" placeholder="Add a little caption..." />
           </div>
@@ -1106,6 +1194,22 @@
               <div id="partner-coords" class="coord-mini-val">Waiting…</div>
             </div>
           </div>
+        </div>
+
+        <!-- Cloud-Synced Next Meetup Countdown -->
+        <div class="countdown-box">
+          <div class="countdown-top">
+            <div class="location-title" style="font-size:18px;">Next Meetup</div>
+            <span id="meetup-meta" class="location-meta" style="margin:0;">Cloud synced</span>
+          </div>
+          <div id="meetup-countdown" class="countdown-readout">--d --h --m --s</div>
+          <div id="meetup-date-sub" class="location-meta">Sign in to sync next meetup</div>
+          <div class="countdown-controls">
+            <input id="meetup-input" class="field-input" type="datetime-local" aria-label="Next meetup date and time" />
+            <button id="save-meetup-btn" class="pill-btn" type="button">Save</button>
+            <button id="clear-meetup-btn" class="pill-btn secondary" type="button">Clear</button>
+          </div>
+          <div id="meetup-feedback" class="feedback-line" style="text-align:left;margin-top:6px;min-height:0;"></div>
         </div>
 
         <button id="refresh-gps-btn" class="gps-btn" type="button">
@@ -1177,6 +1281,15 @@
         </button>
       </nav>
     </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Full photo preview">
+    <div class="lightbox-bar">
+      <span id="lightbox-caption" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button id="close-lightbox-btn" class="pill-btn secondary" type="button">Close</button>
+    </div>
+    <img id="lightbox-img" class="lightbox-img" alt="Enlarged Polaroid" />
   </div>
 
   <!-- Settings / Sync Modal -->
@@ -1278,13 +1391,21 @@ create table if not exists public.list_items (
   created_at timestamptz not null default now()
 );
 
--- If upgrading an existing table with an old constraint:
--- alter table public.list_items drop constraint if exists list_items_category_check;
+create table if not exists public.meetups (
+  id text primary key default 'couple',
+  meetup_at timestamptz not null,
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now()
+);
 
--- 2. Enable RLS & restrict to your 2 Auth User UUIDs
+-- 2. Grants & RLS restricted to your 2 Auth User UUIDs
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.locations, public.photos, public.list_items, public.meetups to authenticated;
+
 alter table public.locations enable row level security;
 alter table public.photos enable row level security;
 alter table public.list_items enable row level security;
+alter table public.meetups enable row level security;
 
 create policy "Couple locations" on public.locations
 for all to authenticated
@@ -1297,6 +1418,11 @@ using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
 with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
 
 create policy "Couple lists" on public.list_items
+for all to authenticated
+using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
+with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
+
+create policy "Couple meetups" on public.meetups
 for all to authenticated
 using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
 with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
@@ -1357,6 +1483,10 @@ with check (
 
       let myLoc = null;
       let partnerLoc = null;
+
+      // Cloud-only meetup state (never persisted in localStorage)
+      let cloudMeetupAt = null;
+      let cloudMeetupUpdatedAt = null;
 
       function readJSON(key, fallback) {
         try {
@@ -1419,6 +1549,14 @@ with check (
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return '—';
         return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function toDatetimeLocalValue(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
 
       function haversineKm(lat1, lon1, lat2, lon2) {
@@ -1542,6 +1680,9 @@ with check (
             : 'Tap the heart to set up Supabase sync or Her/Him.';
           document.getElementById('auth-signed-out').style.display = 'block';
           document.getElementById('auth-signed-in').style.display = 'none';
+          cloudMeetupAt = null;
+          cloudMeetupUpdatedAt = null;
+          renderMeetupCountdown();
         }
       }
 
@@ -1616,25 +1757,96 @@ with check (
         line.style.transform = `rotate(${angle}deg)`;
       }
 
+      /* CLOUD COUNTDOWN */
+      function renderMeetupCountdown() {
+        const readout = document.getElementById('meetup-countdown');
+        const sub = document.getElementById('meetup-date-sub');
+        const meta = document.getElementById('meetup-meta');
+
+        if (!supabaseClient || !currentUser) {
+          readout.textContent = '--d --h --m --s';
+          sub.textContent = 'Sign in to load cloud meetup countdown';
+          meta.textContent = 'Cloud only';
+          return;
+        }
+
+        if (!cloudMeetupAt) {
+          readout.textContent = '--d --h --m --s';
+          sub.textContent = 'No next meetup saved in cloud yet';
+          meta.textContent = 'Cloud synced';
+          return;
+        }
+
+        const targetMs = new Date(cloudMeetupAt).getTime();
+        const diffMs = targetMs - Date.now();
+        sub.textContent = new Date(cloudMeetupAt).toLocaleString([], {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+        meta.textContent = cloudMeetupUpdatedAt ? `Updated ${fmtTime(cloudMeetupUpdatedAt)}` : 'Cloud synced';
+
+        if (diffMs <= 0) {
+          readout.textContent = 'Together now!';
+          return;
+        }
+
+        const totalSec = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        readout.textContent = `${days}d ${hours}h ${mins}m ${secs}s`;
+      }
+
+      async function fetchMeetup() {
+        if (!supabaseClient || !currentUser) return;
+        const { data, error } = await supabaseClient
+          .from('meetups')
+          .select('*')
+          .eq('id', 'couple')
+          .maybeSingle();
+        if (error) {
+          document.getElementById('meetup-feedback').textContent = error.message;
+          return;
+        }
+        cloudMeetupAt = data?.meetup_at || null;
+        cloudMeetupUpdatedAt = data?.updated_at || null;
+        document.getElementById('meetup-input').value = toDatetimeLocalValue(cloudMeetupAt);
+        renderMeetupCountdown();
+      }
+
+      /* LIGHTBOX */
+      function openLightbox(src, caption) {
+        if (!src) return;
+        document.getElementById('lightbox-img').src = src;
+        document.getElementById('lightbox-caption').textContent = caption || 'Today';
+        document.getElementById('lightbox-modal').classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        document.getElementById('lightbox-modal').classList.remove('is-open');
+        document.getElementById('lightbox-img').src = '';
+      }
+
       function renderPhotos() {
         const feed = document.getElementById('photos-feed');
         if (!photos.length) {
-          feed.innerHTML = '<div class="empty-card">No daily photos yet. Tap the camera icon above to share one.</div>';
+          feed.innerHTML = '<div class="empty-card">No daily photos yet. Tap Take or Upload above to share one.</div>';
           return;
         }
 
         const partnerLabel = partnerMode === 'him' ? 'His Photo' : 'Her Photo';
-        feed.innerHTML = photos.map(p => {
+        feed.innerHTML = photos.map((p, idx) => {
           const isMe = currentUser ? p.user_id === currentUser.id : true;
           const badge = isMe ? 'My Photo' : partnerLabel;
           return `
             <article class="polaroid">
               <div class="polaroid-tape"></div>
-              <div class="polaroid-frame">
+              <div class="polaroid-frame" data-open-photo="${idx}">
                 <span class="polaroid-badge">${esc(badge)}</span>
                 ${p.url
-                  ? `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Daily photo')}" />`
-                  : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:12px;color:var(--ink-muted);">Private photo (sign in)</div>`}
+                  ? `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Daily photo')}" loading="lazy" />`
+                  : `<div style="width:100%;height:220px;display:grid;place-items:center;font-size:12px;color:var(--ink-muted);">Private photo (sign in)</div>`}
               </div>
               <div class="polaroid-footer">
                 <div class="polaroid-caption">${esc(p.caption || 'Today')}</div>
@@ -1651,8 +1863,16 @@ with check (
 
         refreshIcons();
 
+        feed.querySelectorAll('[data-open-photo]').forEach(frame => {
+          frame.addEventListener('click', () => {
+            const p = photos[Number(frame.dataset.openPhoto)];
+            if (p?.url) openLightbox(p.url, p.caption || 'Today');
+          });
+        });
+
         feed.querySelectorAll('[data-del-photo]').forEach(btn => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', async e => {
+            e.stopPropagation();
             const id = btn.dataset.delPhoto;
             const target = photos.find(p => String(p.id) === String(id));
             if (!target) return;
@@ -1877,7 +2097,7 @@ with check (
               currentUser = session?.user || null;
               updateSyncUI();
               if (currentUser) {
-                await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
+                await Promise.all([fetchLocations(), fetchMeetup(), fetchPhotos(), fetchLists()]);
                 await upsertMyLoc();
               } else {
                 photos = readJSON(STORAGE_PHOTOS, []);
@@ -1887,10 +2107,11 @@ with check (
             });
 
             if (currentUser) {
-              await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
+              await Promise.all([fetchLocations(), fetchMeetup(), fetchPhotos(), fetchLists()]);
               realtimeChannel = supabaseClient
                 .channel('her-v2-sync')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, fetchLocations)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'meetups' }, fetchMeetup)
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, fetchPhotos)
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, fetchLists)
                 .subscribe();
@@ -1946,6 +2167,11 @@ with check (
       document.getElementById('close-settings-btn').addEventListener('click', () => modal.classList.remove('is-open'));
       modal.addEventListener('click', e => {
         if (e.target === modal) modal.classList.remove('is-open');
+      });
+
+      document.getElementById('close-lightbox-btn').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-modal').addEventListener('click', e => {
+        if (e.target === document.getElementById('lightbox-modal')) closeLightbox();
       });
 
       document.getElementById('mode-her-btn').addEventListener('click', () => {
@@ -2033,6 +2259,55 @@ with check (
         setTimeout(() => { btn.textContent = 'Copy SQL'; }, 1500);
       });
 
+      document.getElementById('save-meetup-btn').addEventListener('click', async () => {
+        const fb = document.getElementById('meetup-feedback');
+        if (!supabaseClient || !currentUser) {
+          fb.textContent = 'Sign in via the heart menu to save to cloud.';
+          return;
+        }
+        const raw = document.getElementById('meetup-input').value;
+        if (!raw) {
+          fb.textContent = 'Pick a date and time first.';
+          return;
+        }
+        const iso = new Date(raw).toISOString();
+        const nowIso = new Date().toISOString();
+        const { error } = await supabaseClient
+          .from('meetups')
+          .upsert({
+            id: 'couple',
+            meetup_at: iso,
+            updated_by: currentUser.id,
+            updated_at: nowIso
+          }, { onConflict: 'id' });
+        if (error) {
+          fb.textContent = error.message;
+          return;
+        }
+        cloudMeetupAt = iso;
+        cloudMeetupUpdatedAt = nowIso;
+        fb.textContent = 'Saved in cloud.';
+        renderMeetupCountdown();
+      });
+
+      document.getElementById('clear-meetup-btn').addEventListener('click', async () => {
+        const fb = document.getElementById('meetup-feedback');
+        if (!supabaseClient || !currentUser) {
+          fb.textContent = 'Sign in via the heart menu first.';
+          return;
+        }
+        const { error } = await supabaseClient.from('meetups').delete().eq('id', 'couple');
+        if (error) {
+          fb.textContent = error.message;
+          return;
+        }
+        cloudMeetupAt = null;
+        cloudMeetupUpdatedAt = null;
+        document.getElementById('meetup-input').value = '';
+        fb.textContent = 'Cleared from cloud.';
+        renderMeetupCountdown();
+      });
+
       document.getElementById('refresh-gps-btn').addEventListener('click', () => {
         if (!navigator.geolocation) return;
         document.getElementById('gps-feedback').textContent = 'Refreshing GPS…';
@@ -2057,16 +2332,19 @@ with check (
         );
       });
 
-      document.getElementById('photo-input').addEventListener('change', async e => {
+      async function handlePhotoSelection(e) {
         const file = e.target.files?.[0];
         if (!file) return;
         pendingPhotoDataUrl = await compressImage(file, 1000, 0.78);
         document.getElementById('photo-thumb').src = pendingPhotoDataUrl;
         document.getElementById('photo-preview').classList.add('is-visible');
-      });
+      }
+      document.getElementById('camera-input').addEventListener('change', handlePhotoSelection);
+      document.getElementById('photo-input').addEventListener('change', handlePhotoSelection);
 
       document.getElementById('cancel-upload-btn').addEventListener('click', () => {
         pendingPhotoDataUrl = null;
+        document.getElementById('camera-input').value = '';
         document.getElementById('photo-input').value = '';
         document.getElementById('photo-preview').classList.remove('is-visible');
       });
@@ -2110,6 +2388,7 @@ with check (
         }
 
         pendingPhotoDataUrl = null;
+        document.getElementById('camera-input').value = '';
         document.getElementById('photo-input').value = '';
         document.getElementById('photo-caption').value = '';
         document.getElementById('photo-preview').classList.remove('is-visible');
@@ -2196,12 +2475,14 @@ with check (
       applyPartnerModeUI();
       switchTab('distance');
       renderRadar();
+      renderMeetupCountdown();
       renderPhotos();
       renderLists();
       updateSyncUI();
       refreshIcons();
       startGpsWatch();
       initSupabase();
+      setInterval(renderMeetupCountdown, 1000);
     });
   </script>
 </body>
