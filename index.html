@@ -2,2207 +2,931 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#A6B1E1" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Her" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#424874" />
   <title>Her</title>
-
-  <!-- Google Fonts: Playful retro serif + friendly rounded UI sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
-
-  <!-- Lucide Icons (safely checked before calling) -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Supabase JS v2 SDK (safely checked before calling) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
       --bg: #F4EEFF;
-      --soft: #DCD6F7;
+      --surface: #DCD6F7;
       --accent: #A6B1E1;
       --ink: #424874;
-      --ink-muted: #5E648B;
-      --white: #FFFFFF;
-      --font-display: 'DM Serif Display', 'Playfair Display', Georgia, serif;
-      --font-ui: 'Fredoka', system-ui, -apple-system, sans-serif;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --card: rgba(255, 255, 255, 0.72);
+      --border: rgba(66, 72, 116, 0.16);
+      --shadow: 0 12px 32px rgba(66, 72, 116, 0.12);
+      --ok: #2e7d5b;
+      --warn: #9a5b13;
+      --err: #a63446;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      -webkit-font-smoothing: antialiased;
-      overscroll-behavior: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, var(--surface), transparent 52%),
+        radial-gradient(circle at 88% 18%, rgba(166, 177, 225, 0.45), transparent 48%),
+        var(--bg);
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
     }
 
-    .app-shell {
-      position: relative;
-      width: 100%;
-      max-width: 440px;
-      height: 100dvh;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    @media (min-width: 520px) {
-      body {
-        align-items: center;
-        padding: 18px 0;
-        background: #E8E2F4;
-      }
-      .app-shell {
-        height: 844px;
-        max-height: calc(100dvh - 36px);
-        border-radius: 36px;
-        border: 2.5px solid var(--ink);
-        box-shadow: 0 24px 60px rgba(66, 72, 116, 0.18);
-      }
-    }
-
-    /* Sticky Top Header */
     .topbar {
-      flex-shrink: 0;
-      background: var(--accent);
-      border-bottom: 2px solid var(--ink);
-      padding: max(14px, env(safe-area-inset-top)) 18px 12px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      z-index: 30;
+      padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
+      background: rgba(244, 238, 255, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 
-    .brand-title {
-      font-family: var(--font-display);
-      font-size: 32px;
-      font-weight: 400;
-      line-height: 1;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-
-    .sync-pill {
+    .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--soft);
-      border: 1.5px solid var(--ink);
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    .sync-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--ink-muted);
-    }
-
-    .sync-pill.is-live .sync-dot {
-      background: #2E8B57;
-      box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.22);
-    }
-
-    .heart-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: var(--soft);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform 0.18s var(--ease), background 0.18s ease;
-      flex-shrink: 0;
-    }
-    .heart-btn:active {
-      transform: scale(0.92);
-      background: var(--white);
-    }
-
-    /* Main Scrollable Area */
-    .viewport {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 18px 116px 18px;
-      scrollbar-width: none;
-    }
-    .viewport::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-panel {
-      display: none;
-      animation: fadeUp 0.26s var(--ease) forwards;
-    }
-    .tab-panel.is-active {
-      display: block;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Reusable Buttons & Inputs */
-    .pill-btn {
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 14px;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       gap: 6px;
-      transition: transform 0.15s var(--ease), background 0.15s ease;
-    }
-    .pill-btn:active { transform: scale(0.95); }
-    .pill-btn.secondary { background: var(--white); }
-    .pill-btn.dark { background: var(--ink); color: var(--white); }
-
-    .field-input {
-      width: 100%;
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-family: var(--font-ui);
-      font-size: 13px;
-      color: var(--ink);
-      outline: none;
-    }
-    .field-input::placeholder { color: var(--ink-muted); }
-
-    .feedback-line {
-      font-size: 11px;
-      color: var(--ink-muted);
-      text-align: center;
-      margin-top: 8px;
-      min-height: 15px;
-    }
-
-    .notice-card {
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 22px;
-      padding: 11px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
-    }
-
-    /* TAB 1: DISTANCE RADAR */
-    .radar-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-width: 340px;
-      margin: 4px auto 16px auto;
-      border-radius: 999px;
-      background: radial-gradient(circle at center, rgba(220, 214, 247, 0.55) 0%, rgba(244, 238, 255, 0.15) 72%);
-      overflow: hidden;
-    }
-
-    .radar-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 999px;
-      border: 1.5px solid rgba(66, 72, 116, 0.28);
-      pointer-events: none;
-    }
-    .ring-1 { width: 95%; height: 95%; }
-    .ring-2 { width: 73%; height: 73%; }
-    .ring-3 { width: 51%; height: 51%; }
-    .ring-4 { width: 29%; height: 29%; }
-
-    .radar-connector {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      height: 2px;
-      background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 10px);
-      transform-origin: 0 50%;
-      opacity: 0.5;
-      pointer-events: none;
-      display: none;
-    }
-
-    .radar-avatar {
-      position: absolute;
-      width: 66px;
-      height: 66px;
-      border-radius: 999px;
-      background: var(--soft);
-      border: 2.5px solid var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 5px 0 rgba(66, 72, 116, 0.16);
-      overflow: hidden;
-      transform: translate(-50%, -50%);
-      transition: left 0.55s var(--ease), top 0.55s var(--ease);
-    }
-    .radar-avatar.me {
-      left: 50%;
-      top: 50%;
-      z-index: 7;
-    }
-    .radar-avatar.partner {
-      left: 74%;
-      top: 28%;
-      z-index: 6;
-      opacity: 0.88;
-    }
-    .radar-avatar.partner.is-live {
-      opacity: 1;
-    }
-    .radar-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .radar-avatar-text {
-      font-family: var(--font-display);
-      font-size: 18px;
-      color: var(--ink);
-      line-height: 1;
-    }
-    .radar-tag {
-      position: absolute;
-      bottom: 2px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--white);
-      border: 1.5px solid var(--ink);
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--ink);
-      display: none;
-    }
-    .radar-avatar.has-photo .radar-tag { display: block; }
-    .radar-avatar.has-photo .radar-avatar-text { display: none; }
-
-    .distance-banner {
-      background: var(--soft);
-      border: 2px solid var(--ink);
-      border-radius: 24px;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.14);
-      margin-bottom: 12px;
-    }
-
-    .distance-icon-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      background: var(--white);
-      border: 2px solid var(--ink);
-      display: grid;
-      place-items: center;
-      color: var(--ink);
-      flex-shrink: 0;
-    }
-
-    .distance-main {
-      font-family: var(--font-display);
-      font-size: 26px;
-      color: var(--ink);
-      line-height: 1.05;
-    }
-
-    .distance-sub {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
-    .location-box {
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 24px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
-    }
-
-    .location-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .location-title {
-      font-family: var(--font-display);
-      font-size: 19px;
-      color: var(--ink);
-    }
-
-    .location-meta {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-top: 3px;
-    }
-
-    .coords-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .coord-mini {
-      background: var(--bg);
-      border: 1.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 9px 11px;
-    }
-
-    .coord-mini-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-    }
-
-    .coord-mini-val {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .gps-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 13px 16px;
-      border-radius: 20px;
-      border: 2px solid var(--ink);
-      background: var(--accent);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      box-shadow: 0 4px 0 var(--ink);
-      transition: transform 0.15s var(--ease);
-    }
-    .gps-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 var(--ink);
-    }
-
-    /* TAB 2: PHOTOS */
-    .section-heading {
-      font-family: var(--font-display);
-      font-size: 26px;
-      color: var(--ink);
-      margin-bottom: 12px;
-    }
-
-    .upload-card {
-      background: var(--soft);
-      border: 2px solid var(--ink);
-      border-radius: 24px;
-      padding: 14px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.14);
-    }
-
-    .upload-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .file-trigger {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      border: 2px solid var(--ink);
-      background: var(--white);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .preview-strip {
-      display: none;
-      margin-top: 10px;
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 16px;
-      padding: 8px 10px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .preview-strip.is-visible { display: flex; }
-
-    .preview-thumb {
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1.5px solid var(--ink);
-    }
-
-    .polaroid-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .polaroid {
-      position: relative;
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 16px;
-      padding: 12px 12px 16px 12px;
-      box-shadow: 0 7px 0 rgba(66, 72, 116, 0.14);
-    }
-    .polaroid:nth-child(odd) { transform: rotate(-0.8deg); }
-    .polaroid:nth-child(even) { transform: rotate(0.9deg); }
-
-    .polaroid-tape {
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-2deg);
-      width: 72px;
-      height: 18px;
-      background: rgba(166, 177, 225, 0.78);
-      border: 1.5px solid var(--ink);
-      border-radius: 4px;
-      pointer-events: none;
-    }
-
-    .polaroid-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid var(--ink);
-      background: var(--soft);
-    }
-
-    .polaroid-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .polaroid-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--soft);
-      border: 1.5px solid var(--ink);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .polaroid-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .polaroid-caption {
-      font-family: var(--font-display);
-      font-size: 17px;
-      color: var(--ink);
-      line-height: 1.2;
-      word-break: break-word;
-    }
-
-    .polaroid-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .polaroid-time {
-      font-size: 11px;
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    /* TAB 3: LISTS */
-    .lists-bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .lists-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0 4px 0;
-      flex: 1;
-      min-width: 0;
-    }
-    .lists-pills::-webkit-scrollbar { display: none; }
-
-    .list-pill {
-      border: 2px solid var(--ink);
-      background: var(--soft);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 13px;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
-    .list-pill.is-active {
-      background: var(--ink);
-      color: var(--white);
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
 
-    .add-list-pill-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: var(--accent);
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
       color: var(--ink);
+      font-size: 1.15rem;
       display: grid;
       place-items: center;
       cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 3px 0 rgba(66, 72, 116, 0.16);
+      box-shadow: var(--shadow);
     }
 
-    .list-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 4px 10px 4px;
+    main { max-width: 680px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
 
-    .list-head-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .card h2, .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .muted { color: rgba(66, 72, 116, 0.72); font-size: 0.88rem; }
 
-    .list-heading-title {
-      font-family: var(--font-display);
-      font-size: 22px;
-      color: var(--ink);
-      white-space: nowrap;
+    .radar-wrap {
+      position: relative;
+      width: min(300px, 76vw);
+      aspect-ratio: 1;
+      margin: 6px auto 12px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle, rgba(66, 72, 116, 0.14) 0 1px, transparent 1px 22%),
+        radial-gradient(circle, rgba(220, 214, 247, 0.75), rgba(166, 177, 225, 0.25));
+      border: 1.5px solid var(--border);
       overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .icon-mini-btn {
-      width: 30px;
-      height: 30px;
+    .radar-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 6px 11px;
       border-radius: 999px;
-      border: 1.5px solid var(--ink);
-      background: var(--white);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .icon-mini-btn:hover { background: var(--soft); }
-
-    .list-count {
-      font-size: 11px;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--ink-muted);
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(66, 72, 116, 0.18);
       white-space: nowrap;
     }
+    .radar-node.me { left: 50%; top: 50%; background: var(--surface); }
+    .radar-node.partner { left: 74%; top: 28%; background: var(--accent); color: #fff; border-color: var(--ink); }
 
-    .list-inline-form {
-      display: none;
-      background: var(--soft);
-      border: 2px solid var(--ink);
-      border-radius: 20px;
-      padding: 10px;
-      margin-bottom: 12px;
-      gap: 8px;
-      align-items: center;
-    }
-    .list-inline-form.is-open { display: flex; }
-
-    .list-form {
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 22px;
+    .coords-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .coord-box {
       padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 0 rgba(66, 72, 116, 0.12);
+      border-radius: 16px;
+      background: rgba(244, 238, 255, 0.82);
+      border: 1px solid var(--border);
+    }
+    .coord-box .label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; opacity: 0.7; }
+    .coord-box .val { font-size: 0.95rem; font-weight: 600; margin-top: 4px; }
+
+    .countdown-num { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1 1 auto; }
+
+    button, input, select {
+      font: inherit;
+      color: var(--ink);
     }
 
-    .list-form-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .list-items {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .list-row {
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 18px;
-      padding: 11px 12px;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      box-shadow: 0 3px 0 rgba(66, 72, 116, 0.1);
-    }
-    .list-row.is-done {
-      opacity: 0.65;
-      background: var(--soft);
-    }
-
-    .check-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: var(--white);
-      color: var(--white);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .check-btn.is-checked { background: var(--ink); }
-
-    .list-title {
-      font-size: 14px;
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
       font-weight: 600;
-      color: var(--ink);
-      word-break: break-word;
-    }
-    .list-row.is-done .list-title { text-decoration: line-through; }
-
-    .list-note {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-
-    .del-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
+      background: var(--surface);
       cursor: pointer;
-      padding: 6px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    .del-btn:hover { color: var(--ink); background: var(--soft); }
+    .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn.ghost { background: transparent; }
+    .btn.small { padding: 8px 12px; border-radius: 12px; font-size: 0.86rem; }
 
-    .empty-card {
-      background: var(--white);
-      border: 2px dashed var(--ink);
-      border-radius: 20px;
-      padding: 24px 16px;
-      text-align: center;
-      color: var(--ink-muted);
-      font-size: 13px;
-    }
-
-    /* Floating Bottom Dock */
-    .dock-wrap {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 30;
-      pointer-events: none;
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
     }
 
-    .dock {
-      pointer-events: auto;
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--accent);
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      padding: 5px;
-      box-shadow: 0 7px 0 rgba(66, 72, 116, 0.22);
-    }
-
-    .dock-thumb {
-      position: absolute;
-      top: 5px;
-      bottom: 5px;
-      left: 5px;
-      width: calc((100% - 10px) / 3);
-      border-radius: 999px;
-      background: var(--soft);
-      border: 2px solid var(--ink);
-      transition: transform 0.34s var(--ease);
-      pointer-events: none;
-    }
-
-    .dock-btn {
-      position: relative;
-      z-index: 1;
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-ui);
+    /* Photos: adaptive aspect ratio Polaroids */
+    .photo-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .polaroid img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      cursor: zoom-in;
+      background: var(--surface);
+    }
+    .polaroid .caption { font-size: 0.9rem; font-weight: 600; word-break: break-word; }
+    .polaroid .meta { font-size: 0.76rem; color: rgba(66, 72, 116, 0.68); display: flex; justify-content: space-between; gap: 6px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 7px 4px;
-      border-radius: 999px;
-      cursor: pointer;
-      opacity: 0.72;
-      transition: opacity 0.2s ease, transform 0.16s var(--ease);
+      gap: 12px;
+      padding: 20px;
+      background: rgba(24, 27, 46, 0.92);
+      backdrop-filter: blur(10px);
     }
-    .dock-btn.is-active { opacity: 1; }
-    .dock-btn:active { transform: scale(0.95); }
-    .dock-btn span { font-size: 11px; font-weight: 700; }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82dvh;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox-bar {
+      width: min(680px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      gap: 12px;
+    }
+
+    /* Lists */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(244, 238, 255, 0.8);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .list-item.done span { text-decoration: line-through; opacity: 0.6; }
+    .list-item span { flex: 1; }
+
+    /* Bottom nav */
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(244, 238, 255, 0.9);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+    }
+    .nav button {
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 10px 8px;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav button.active {
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: 0 6px 16px rgba(66, 72, 116, 0.12);
+    }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(66, 72, 116, 0.48);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 14px;
       z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(66, 72, 116, 0.35);
+      backdrop-filter: blur(6px);
     }
-    .modal-backdrop.is-open { display: flex; }
-
-    @media (min-width: 520px) {
-      .modal-backdrop { align-items: center; }
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 420px;
-      max-height: 86dvh;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(500px, 100%);
+      max-height: 88dvh;
+      overflow: auto;
       background: var(--bg);
-      border: 2.5px solid var(--ink);
-      border-radius: 28px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 18px 40px rgba(66, 72, 116, 0.3);
-    }
-
-    .modal-head {
-      background: var(--accent);
-      border-bottom: 2px solid var(--ink);
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-title {
-      font-family: var(--font-display);
-      font-size: 22px;
-      color: var(--ink);
-    }
-
-    .modal-body {
-      padding: 16px 18px 22px 18px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      font-size: 13px;
-    }
-
-    .modal-section-label {
-      font-weight: 700;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-
-    .mode-switch {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 12px;
     }
 
-    .mode-option {
-      padding: 10px;
-      border-radius: 16px;
-      border: 2px solid var(--ink);
-      background: var(--white);
-      color: var(--ink);
-      font-family: var(--font-display);
-      font-size: 18px;
-      cursor: pointer;
-    }
-    .mode-option.is-selected {
-      background: var(--ink);
-      color: var(--white);
-    }
-
-    .avatar-pickers {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .avatar-picker-card {
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 18px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .avatar-preview-circle {
-      width: 52px;
-      height: 52px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: var(--soft);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      font-family: var(--font-display);
-      font-size: 16px;
-      color: var(--ink);
-    }
-    .avatar-preview-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    details.sql-details {
-      background: var(--white);
-      border: 2px solid var(--ink);
-      border-radius: 18px;
-      padding: 10px 12px;
-    }
-    details.sql-details summary {
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--ink);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    details.sql-details summary::-webkit-details-marker { display: none; }
-
-    .sql-box {
-      background: var(--ink);
-      color: var(--bg);
-      border-radius: 14px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
-      line-height: 1.45;
-      overflow-x: auto;
-      white-space: pre;
-      margin-top: 10px;
-    }
+    .hidden { display: none !important; }
+    .status-line { font-size: 0.85rem; min-height: 1.2em; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Header -->
-    <header class="topbar">
-      <div class="brand-wrap">
-        <h1 id="app-title" class="brand-title">Her</h1>
-        <div id="sync-pill" class="sync-pill">
-          <span class="sync-dot"></span>
-          <span id="sync-label">Local</span>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="appTitle">Her</h1>
+      <span class="pill"><span class="dot" id="syncDot"></span><span id="syncText">Connecting</span></span>
+    </div>
+    <button class="icon-btn" id="btnSettings" title="Settings" aria-label="Settings">♡</button>
+  </header>
+
+  <main>
+    <!-- DISTANCE TAB -->
+    <section id="tab-distance" class="tab-panel">
+      <div class="card">
+        <div class="radar-wrap" aria-label="GPS radar">
+          <div class="radar-node me" id="radarMe">Me</div>
+          <div class="radar-node partner" id="radarPartner">Her</div>
         </div>
+        <div class="coords-grid">
+          <div class="coord-box">
+            <div class="label" id="labelMe">ME</div>
+            <div class="val" id="coordsMe">Waiting...</div>
+          </div>
+          <div class="coord-box">
+            <div class="label" id="labelPartner">HER</div>
+            <div class="val" id="coordsPartner">Waiting...</div>
+          </div>
+        </div>
+        <p class="muted" id="distanceSummary" style="margin:10px 0 12px;">-- km · Waiting for partner GPS...</p>
+        <div class="row">
+          <button class="btn primary" id="btnRefreshGps" type="button">Refresh GPS</button>
+        </div>
+        <div class="status-line muted" id="gpsStatus"></div>
       </div>
 
-      <button id="open-settings-btn" class="heart-btn" type="button" aria-label="Settings and Sync">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="M16 27.2C16 27.2 4.8 19.9 4.8 11.7C4.8 8.1 7.5 5.6 10.8 5.6C13.1 5.6 15 6.8 16 8.7C17 6.8 18.9 5.6 21.2 5.6C24.5 5.6 27.2 8.1 27.2 11.7C27.2 19.9 16 27.2 16 27.2Z" stroke="#424874" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M16.8 26.4C16.8 26.4 7.1 19.7 6.4 12.4C6.1 9.2 8.3 6.9 11.3 6.7C13.5 6.6 15.2 7.8 16.3 9.5C17.4 7.6 19.2 6.5 21.5 6.6C24.6 6.8 26.6 9.3 26.3 12.8C25.7 19.8 16.8 26.4 16.8 26.4Z" stroke="#424874" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-        </svg>
-      </button>
-    </header>
-
-    <!-- Scrollable Viewport -->
-    <main class="viewport">
-      <div id="setup-notice" class="notice-card">
-        <div>
-          <div id="notice-title" style="font-size:13px;font-weight:700;">Local mode active</div>
-          <div id="notice-sub" style="font-size:11px;color:var(--ink-muted);margin-top:2px;">Tap the heart to set up Supabase sync or Her/Him.</div>
+      <!-- Cloud-synced Next Meetup Countdown -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between; align-items:baseline;">
+          <h2 style="margin:0;">Next Meetup</h2>
+          <span class="muted" id="meetupUpdatedBy">Cloud synced</span>
         </div>
-        <button id="notice-open-btn" class="pill-btn" type="button">Setup</button>
+        <div class="countdown-num" id="meetupCountdown">--d --h --m --s</div>
+        <div class="muted" id="meetupDateLabel" style="margin-bottom:10px;">No date set yet</div>
+        <div class="row">
+          <input type="datetime-local" id="meetupInput" aria-label="Next meetup date and time" />
+          <button class="btn primary small" id="btnSaveMeetup" type="button">Save Date</button>
+          <button class="btn ghost small" id="btnClearMeetup" type="button">Clear</button>
+        </div>
+        <div class="status-line muted" id="meetupStatus"></div>
+      </div>
+    </section>
+
+    <!-- PHOTOS TAB -->
+    <section id="tab-photos" class="tab-panel hidden">
+      <div class="card">
+        <h2>Polaroid Feed</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn primary" id="btnTakePhoto" type="button">Take Photo</button>
+          <button class="btn" id="btnPickPhoto" type="button">Upload Photo</button>
+        </div>
+        <input type="text" id="photoCaption" placeholder="Optional caption..." style="margin-bottom:8px;" />
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="galleryInput" accept="image/*" class="hidden" />
+        <div class="status-line muted" id="photoStatus"></div>
+      </div>
+      <div class="photo-feed" id="photoFeed"></div>
+    </section>
+
+    <!-- LISTS TAB -->
+    <section id="tab-lists" class="tab-panel hidden">
+      <div class="card">
+        <h2>Lists</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="listSelect" aria-label="Select list"></select>
+          <button class="btn small" id="btnNewList" type="button">+ List</button>
+        </div>
+        <div class="row">
+          <input type="text" id="newItemInput" placeholder="Add an item..." />
+          <button class="btn primary small" id="btnAddItem" type="button">Add</button>
+        </div>
+        <div class="status-line muted" id="listStatus"></div>
+        <div id="listItems"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-frame Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <button class="btn small" id="btnCloseLightbox" type="button">Close</button>
+    </div>
+    <img id="lightboxImg" alt="Enlarged Polaroid" />
+  </div>
+
+  <!-- Settings / Auth Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">Connection & Account</h3>
+        <button class="btn small ghost" id="btnCloseSettings" type="button">✕</button>
       </div>
 
-      <!-- TAB 1: PHOTOS -->
-      <section id="panel-photos" class="tab-panel" aria-label="Photos">
-        <h2 class="section-heading">Photos of our Day</h2>
+      <label class="muted">Mode</label>
+      <div class="row">
+        <button class="btn small" id="modeHer" type="button">Her Mode</button>
+        <button class="btn small" id="modeHim" type="button">Him Mode</button>
+      </div>
 
-        <div class="upload-card">
-          <div class="upload-row">
-            <label for="photo-input" class="file-trigger" title="Pick or take a photo">
-              <i data-lucide="camera" style="width:20px;height:20px;"></i>
-            </label>
-            <input id="photo-input" type="file" accept="image/*" style="display:none;" />
-            <input id="photo-caption" class="field-input" type="text" maxlength="120" placeholder="Add a little caption..." />
-          </div>
+      <label class="muted">Supabase Project URL (no trailing slash)</label>
+      <input type="url" id="sbUrl" placeholder="https://xxxx.supabase.co" />
 
-          <div id="photo-preview" class="preview-strip">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img id="photo-thumb" class="preview-thumb" alt="Selected preview" />
-              <span style="font-size:12px;font-weight:600;">Ready to share</span>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button id="cancel-upload-btn" class="pill-btn secondary" type="button">Cancel</button>
-              <button id="confirm-upload-btn" class="pill-btn" type="button">Share Photo</button>
-            </div>
-          </div>
-          <div id="photo-feedback" class="feedback-line"></div>
-        </div>
+      <label class="muted">Supabase Publishable / Anon Key</label>
+      <input type="password" id="sbKey" placeholder="sb_publishable_... or eyJ..." />
 
-        <div id="photos-feed" class="polaroid-stack"></div>
-      </section>
+      <button class="btn" id="btnSaveConfig" type="button">Save Supabase Config</button>
 
-      <!-- TAB 2: DISTANCE (Default Active, Live GPS Only) -->
-      <section id="panel-distance" class="tab-panel is-active" aria-label="Distance">
-        <div class="radar-stage" id="radar-stage">
-          <div class="radar-ring ring-1"></div>
-          <div class="radar-ring ring-2"></div>
-          <div class="radar-ring ring-3"></div>
-          <div class="radar-ring ring-4"></div>
-          <div id="radar-connector" class="radar-connector"></div>
+      <hr style="width:100%; border:0; border-top:1px solid var(--border);" />
 
-          <div id="avatar-me" class="radar-avatar me">
-            <span class="radar-avatar-text">Me</span>
-            <span class="radar-tag">Me</span>
-          </div>
+      <div id="authSignedOut">
+        <label class="muted">Email</label>
+        <input type="email" id="authEmail" autocomplete="email" />
+        <label class="muted">Password</label>
+        <input type="password" id="authPassword" autocomplete="current-password" />
+        <button class="btn primary" id="btnSignIn" type="button" style="margin-top:8px;">Sign In</button>
+      </div>
 
-          <div id="avatar-partner" class="radar-avatar partner">
-            <span id="partner-avatar-text" class="radar-avatar-text">Her</span>
-            <span id="partner-avatar-tag" class="radar-tag">Her</span>
-          </div>
-        </div>
+      <div id="authSignedIn" class="hidden">
+        <p class="muted" id="signedInInfo"></p>
+        <button class="btn" id="btnSignOut" type="button">Sign Out</button>
+      </div>
 
-        <div class="distance-banner">
-          <div class="distance-icon-badge">
-            <i data-lucide="radar" style="width:20px;height:20px;"></i>
-          </div>
-          <div>
-            <div id="distance-readout" class="distance-main">-- km</div>
-            <div id="distance-status" class="distance-sub">Waiting for partner GPS...</div>
-          </div>
-        </div>
-
-        <div class="location-box">
-          <div class="location-header">
-            <div id="partner-location-title" class="location-title">Her Location</div>
-            <span id="partner-accuracy" class="location-meta" style="margin:0;">—</span>
-          </div>
-          <div id="partner-location-time" class="location-meta">No partner fix yet</div>
-
-          <div class="coords-grid">
-            <div class="coord-mini">
-              <div class="coord-mini-label">Me</div>
-              <div id="me-coords" class="coord-mini-val">Not located yet</div>
-            </div>
-            <div class="coord-mini">
-              <div id="partner-coord-label" class="coord-mini-label">Her</div>
-              <div id="partner-coords" class="coord-mini-val">Waiting…</div>
-            </div>
-          </div>
-        </div>
-
-        <button id="refresh-gps-btn" class="gps-btn" type="button">
-          <i data-lucide="refresh-cw" style="width:17px;height:17px;"></i>
-          <span>Refresh GPS</span>
-        </button>
-        <div id="gps-feedback" class="feedback-line"></div>
-      </section>
-
-      <!-- TAB 3: LISTS -->
-      <section id="panel-lists" class="tab-panel" aria-label="Lists">
-        <div class="lists-bar-wrap">
-          <div id="lists-pills" class="lists-pills" role="tablist" aria-label="Shared lists"></div>
-          <button id="new-list-btn" class="add-list-pill-btn" type="button" title="Add custom list" aria-label="Add custom list">
-            <i data-lucide="plus" style="width:18px;height:18px;"></i>
-          </button>
-        </div>
-
-        <form id="list-meta-form" class="list-inline-form">
-          <input id="list-meta-input" class="field-input" type="text" maxlength="32" required placeholder="List title..." />
-          <button id="list-meta-submit" class="pill-btn" type="submit">Save</button>
-          <button id="list-meta-cancel" class="pill-btn secondary" type="button">Cancel</button>
-        </form>
-
-        <div class="list-meta-bar">
-          <div class="list-head-left">
-            <h2 id="list-heading" class="list-heading-title">Date Ideas</h2>
-            <button id="edit-list-btn" class="icon-mini-btn" type="button" title="Rename list" aria-label="Rename list">
-              <i data-lucide="pencil" style="width:14px;height:14px;"></i>
-            </button>
-            <button id="delete-list-btn" class="icon-mini-btn" type="button" title="Delete custom list" aria-label="Delete custom list" style="display:none;">
-              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
-            </button>
-          </div>
-          <span id="list-count" class="list-count">0 / 0 done</span>
-        </div>
-
-        <form id="list-form" class="list-form">
-          <input id="list-title-input" class="field-input" type="text" required placeholder="Add an idea..." />
-          <div class="list-form-row">
-            <input id="list-note-input" class="field-input" type="text" maxlength="100" placeholder="Optional note" />
-            <button class="pill-btn" type="submit">+ Add</button>
-          </div>
-          <div id="list-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
-        </form>
-
-        <div id="list-items" class="list-items"></div>
-      </section>
-    </main>
-
-    <!-- Floating Bottom Capsule Dock -->
-    <div class="dock-wrap">
-      <nav class="dock" aria-label="Bottom navigation">
-        <div id="dock-thumb" class="dock-thumb" style="transform: translateX(100%);"></div>
-
-        <button class="dock-btn" data-tab="photos" type="button">
-          <i data-lucide="camera" style="width:19px;height:19px;"></i>
-          <span>Photos</span>
-        </button>
-
-        <button class="dock-btn is-active" data-tab="distance" type="button">
-          <i data-lucide="radar" style="width:19px;height:19px;"></i>
-          <span>Distance</span>
-        </button>
-
-        <button class="dock-btn" data-tab="lists" type="button">
-          <i data-lucide="list-checks" style="width:19px;height:19px;"></i>
-          <span>Lists</span>
-        </button>
-      </nav>
+      <div class="status-line muted" id="settingsStatus"></div>
     </div>
   </div>
 
-  <!-- Settings / Sync Modal -->
-  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h2 id="modal-heading" class="modal-title">Settings &amp; Sync</h2>
-        <button id="close-settings-btn" class="heart-btn" style="width:36px;height:36px;" type="button" aria-label="Close settings">
-          <i data-lucide="x" style="width:18px;height:18px;"></i>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <!-- Her / Him Toggle -->
-        <div>
-          <div class="modal-section-label">Partner Label Mode</div>
-          <div class="mode-switch">
-            <button id="mode-her-btn" class="mode-option is-selected" type="button">Her</button>
-            <button id="mode-him-btn" class="mode-option" type="button">Him</button>
-          </div>
-        </div>
-
-        <!-- Custom Avatars -->
-        <div>
-          <div class="modal-section-label">Radar Avatars (Saved Locally)</div>
-          <div class="avatar-pickers">
-            <div class="avatar-picker-card">
-              <div id="preview-avatar-me" class="avatar-preview-circle">Me</div>
-              <label for="input-avatar-me" class="pill-btn secondary" style="padding:5px 10px;font-size:11px;">Upload Me</label>
-              <input id="input-avatar-me" type="file" accept="image/*" style="display:none;" />
-            </div>
-            <div class="avatar-picker-card">
-              <div id="preview-avatar-partner" class="avatar-preview-circle">Her</div>
-              <label for="input-avatar-partner" id="label-avatar-partner" class="pill-btn secondary" style="padding:5px 10px;font-size:11px;">Upload Her</label>
-              <input id="input-avatar-partner" type="file" accept="image/*" style="display:none;" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Supabase Connection -->
-        <form id="config-form" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="modal-section-label" style="margin-bottom:0;">Supabase Connection</div>
-          <input id="cfg-url" class="field-input" type="url" required placeholder="https://xxxx.supabase.co" />
-          <input id="cfg-key" class="field-input" type="text" required placeholder="Anon / Publishable Key" />
-          <div style="display:flex;gap:8px;">
-            <button class="pill-btn" style="flex:1;" type="submit">Save Config</button>
-            <button id="clear-cfg-btn" class="pill-btn secondary" type="button">Clear</button>
-          </div>
-          <div id="cfg-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
-        </form>
-
-        <!-- Supabase Auth -->
-        <div id="auth-signed-out">
-          <form id="login-form" style="display:flex;flex-direction:column;gap:8px;">
-            <div class="modal-section-label" style="margin-bottom:0;">Supabase Auth</div>
-            <input id="login-email" class="field-input" type="email" required placeholder="you@example.com" />
-            <input id="login-password" class="field-input" type="password" required placeholder="Password" />
-            <button class="pill-btn dark" type="submit">Sign In</button>
-            <div id="auth-feedback" class="feedback-line" style="text-align:left;margin:0;min-height:0;"></div>
-          </form>
-        </div>
-
-        <div id="auth-signed-in" style="display:none;background:var(--white);border:2px solid var(--ink);border-radius:18px;padding:12px;">
-          <div style="font-size:11px;color:var(--ink-muted);">Signed in as</div>
-          <div id="signed-in-email" style="font-weight:700;margin:2px 0 10px 0;word-break:break-all;"></div>
-          <button id="sign-out-btn" class="pill-btn secondary" style="width:100%;" type="button">Sign Out</button>
-        </div>
-
-        <!-- Collapsible SQL Setup -->
-        <details class="sql-details">
-          <summary>
-            <span>SQL Setup Snippet (RLS + Private Bucket)</span>
-            <button id="copy-sql-btn" class="pill-btn" style="padding:4px 10px;font-size:11px;" type="button">Copy SQL</button>
-          </summary>
-          <pre id="sql-template" class="sql-box">-- 1. Create tables (no CHECK constraint on category)
-create table if not exists public.locations (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  latitude double precision not null,
-  longitude double precision not null,
-  accuracy double precision,
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.photos (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  storage_path text not null,
-  caption text default '',
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.list_items (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  category text not null,
-  title text not null,
-  note text default '',
-  done boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
--- If upgrading an existing table with an old constraint:
--- alter table public.list_items drop constraint if exists list_items_category_check;
-
--- 2. Enable RLS & restrict to your 2 Auth User UUIDs
-alter table public.locations enable row level security;
-alter table public.photos enable row level security;
-alter table public.list_items enable row level security;
-
-create policy "Couple locations" on public.locations
-for all to authenticated
-using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
-
-create policy "Couple photos" on public.photos
-for all to authenticated
-using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
-
-create policy "Couple lists" on public.list_items
-for all to authenticated
-using (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid))
-with check (auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid));
-
--- 3. Private Storage Bucket: create 'couple-photos' with Public = OFF
-create policy "Couple read photos" on storage.objects
-for select to authenticated
-using (
-  bucket_id = 'couple-photos'
-  and auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid)
-);
-
-create policy "Couple manage photos" on storage.objects
-for all to authenticated
-using (
-  bucket_id = 'couple-photos'
-  and auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid)
-)
-with check (
-  bucket_id = 'couple-photos'
-  and auth.uid() in ('YOUR_UUID'::uuid, 'PARTNER_UUID'::uuid)
-);</pre>
-        </details>
-      </div>
-    </div>
-  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-tab="distance" type="button">Distance</button>
+    <button data-tab="photos" type="button">Photos</button>
+    <button data-tab="lists" type="button">Lists</button>
+  </nav>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const STORAGE_CFG = 'her_v2_cfg';
-      const STORAGE_MODE = 'her_v2_mode';
-      const STORAGE_AVATARS = 'her_v2_avatars';
-      const STORAGE_LISTS = 'her_v2_lists';
-      const STORAGE_ITEMS = 'her_v2_items';
-      const STORAGE_PHOTOS = 'her_v2_photos';
-      const BUCKET = 'couple-photos';
+    const STORAGE_CFG = "her_supabase_cfg_v2";
+    const STORAGE_MODE = "her_mode_v2";
+    const BUCKET = "couple-photos";
 
-      const TABS = ['photos', 'distance', 'lists'];
-      const DEFAULT_LISTS = [
-        { id: 'dates', title: 'Date Ideas', isDefault: true },
-        { id: 'movies_series', title: 'Movies & Series', isDefault: true }
-      ];
+    const state = {
+      sb: null,
+      user: null,
+      mode: localStorage.getItem(STORAGE_MODE) || "her",
+      meetupAt: null,
+      meetupTimer: null,
+      locations: new Map(),
+      lists: [],
+      activeListId: null,
+      channels: []
+    };
 
-      let supabaseClient = null;
-      let currentUser = null;
-      let realtimeChannel = null;
-      let watchId = null;
+    const $ = (id) => document.getElementById(id);
 
-      let partnerMode = localStorage.getItem(STORAGE_MODE) === 'him' ? 'him' : 'her';
-      let avatars = readJSON(STORAGE_AVATARS, { me: '', partner: '' });
-      let lists = normalizeLists(readJSON(STORAGE_LISTS, null));
-      let activeListId = lists[0].id;
-      let listMetaMode = null; // 'create' | 'rename' | null
+    function setSync(status, text) {
+      $("syncDot").className = "dot " + (status || "");
+      $("syncText").textContent = text;
+    }
 
-      let listItems = readJSON(STORAGE_ITEMS, []);
-      let photos = readJSON(STORAGE_PHOTOS, []);
-      let pendingPhotoDataUrl = null;
+    function applyMode() {
+      const isHer = state.mode === "her";
+      $("appTitle").textContent = isHer ? "Her" : "Him";
+      $("labelPartner").textContent = isHer ? "HIM" : "HER";
+      $("radarPartner").textContent = isHer ? "Him" : "Her";
+      $("modeHer").classList.toggle("primary", isHer);
+      $("modeHim").classList.toggle("primary", !isHer);
+      localStorage.setItem(STORAGE_MODE, state.mode);
+    }
 
-      let myLoc = null;
-      let partnerLoc = null;
-
-      function readJSON(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return fallback;
-        }
+    function loadConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}");
+      } catch {
+        return {};
       }
+    }
 
-      function writeJSON(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch {}
+    function cleanOrigin(raw) {
+      const trimmed = (raw || "").trim().replace(/\/+$/, "");
+      return trimmed.replace(/\/(rest|auth|storage|realtime)\/v1.*$/i, "");
+    }
+
+    function initSupabase() {
+      const cfg = loadConfig();
+      $("sbUrl").value = cfg.url || "";
+      $("sbKey").value = cfg.key || "";
+      if (!cfg.url || !cfg.key || !window.supabase) {
+        setSync("err", "No config");
+        return;
       }
+      state.sb = window.supabase.createClient(cleanOrigin(cfg.url), cfg.key.trim());
+      refreshAuth();
+    }
 
-      function normalizeLists(arr) {
-        if (!Array.isArray(arr) || !arr.length) {
-          return DEFAULT_LISTS.map(l => ({ ...l }));
-        }
-        return arr;
+    async function refreshAuth() {
+      if (!state.sb) return;
+      const { data: { session } } = await state.sb.auth.getSession();
+      state.user = session?.user || null;
+      updateAuthUI();
+      if (state.user) {
+        setSync("ok", "Synced");
+        await Promise.all([loadLocations(), loadMeetup(), loadLists(), loadPhotos()]);
+        subscribeRealtime();
+      } else {
+        setSync("", "Signed out");
       }
+    }
 
-      function normalizeCategory(cat) {
-        if (cat === 'date-ideas' || cat === 'dates') return 'dates';
-        if (cat === 'movies' || cat === 'series' || cat === 'movies-series' || cat === 'movies_series') {
-          return 'movies_series';
-        }
-        return cat || 'dates';
+    function updateAuthUI() {
+      const signedIn = Boolean(state.user);
+      $("authSignedOut").classList.toggle("hidden", signedIn);
+      $("authSignedIn").classList.toggle("hidden", !signedIn);
+      $("signedInInfo").textContent = signedIn
+        ? `Signed in as ${state.user.email} (${state.user.id.slice(0, 8)}…)`
+        : "";
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+      const dLon = ((b.lng - a.lng) * Math.PI) / 180;
+      const lat1 = (a.lat * Math.PI) / 180;
+      const lat2 = (b.lat * Math.PI) / 180;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function renderLocations() {
+      if (!state.user) return;
+      const rows = Array.from(state.locations.values());
+      const mine = rows.find((r) => r.user_id === state.user.id);
+      const partner = rows.find((r) => r.user_id !== state.user.id);
+
+      $("coordsMe").textContent = mine
+        ? `${Number(mine.lat).toFixed(4)}, ${Number(mine.lng).toFixed(4)}`
+        : "Waiting...";
+      $("coordsPartner").textContent = partner
+        ? `${Number(partner.lat).toFixed(4)}, ${Number(partner.lng).toFixed(4)}`
+        : "Waiting...";
+
+      if (mine && partner) {
+        const km = haversineKm(mine, partner);
+        $("distanceSummary").textContent = `${km.toFixed(1)} km apart`;
+      } else {
+        $("distanceSummary").textContent = "-- km · Waiting for partner GPS...";
       }
+    }
 
-      function slugify(name) {
-        const base = String(name || 'list')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '_')
-          .replace(/^_+|_+$/g, '')
-          .slice(0, 28) || 'list';
-        let id = base;
-        let n = 2;
-        while (lists.some(l => l.id === id)) {
-          id = `${base}_${n++}`;
-        }
-        return id;
+    async function loadLocations() {
+      const { data, error } = await state.sb.from("locations").select("*");
+      if (error) {
+        $("gpsStatus").textContent = error.message;
+        return;
       }
+      state.locations.clear();
+      (data || []).forEach((r) => state.locations.set(r.user_id, r));
+      renderLocations();
+    }
 
-      function refreshIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+    function refreshGps() {
+      if (!state.user) {
+        $("gpsStatus").textContent = "Sign in via ♡ Settings first.";
+        return;
       }
-
-      function esc(v) {
-        return String(v || '').replace(/[&<>"']/g, c => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+      if (!navigator.geolocation) {
+        $("gpsStatus").textContent = "Geolocation is not supported on this device.";
+        return;
       }
-
-      function fmtTime(iso) {
-        if (!iso) return '—';
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return '—';
-        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-
-      function haversineKm(lat1, lon1, lat2, lon2) {
-        const R = 6371;
-        const toRad = d => d * Math.PI / 180;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
-        const a = Math.sin(dLat / 2) ** 2 +
-                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function bearingDeg(lat1, lon1, lat2, lon2) {
-        const toRad = d => d * Math.PI / 180;
-        const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
-        const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
-                  Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
-        return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-      }
-
-      function compressImage(file, maxWidth = 1000, quality = 0.78) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              let w = img.width;
-              let h = img.height;
-              if (w > maxWidth) {
-                h = Math.round((h * maxWidth) / w);
-                w = maxWidth;
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.onerror = reject;
-            img.src = reader.result;
+      $("gpsStatus").textContent = "Requesting GPS lock...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const payload = {
+            user_id: state.user.id,
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+            updated_at: new Date().toISOString()
           };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      /* UI RENDERERS */
-      function applyPartnerModeUI() {
-        const label = partnerMode === 'him' ? 'Him' : 'Her';
-        document.title = label;
-        document.getElementById('app-title').textContent = label;
-        const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-        if (metaTitle) metaTitle.setAttribute('content', label);
-
-        document.getElementById('partner-avatar-text').textContent = label;
-        document.getElementById('partner-avatar-tag').textContent = label;
-        document.getElementById('partner-location-title').textContent = `${label} Location`;
-        document.getElementById('partner-coord-label').textContent = label;
-        document.getElementById('label-avatar-partner').textContent = `Upload ${label}`;
-
-        document.getElementById('mode-her-btn').classList.toggle('is-selected', partnerMode === 'her');
-        document.getElementById('mode-him-btn').classList.toggle('is-selected', partnerMode === 'him');
-        renderAvatars();
-      }
-
-      function renderAvatars() {
-        const label = partnerMode === 'him' ? 'Him' : 'Her';
-        const meNode = document.getElementById('avatar-me');
-        const pNode = document.getElementById('avatar-partner');
-        const prevMe = document.getElementById('preview-avatar-me');
-        const prevP = document.getElementById('preview-avatar-partner');
-
-        meNode.querySelectorAll('img').forEach(el => el.remove());
-        pNode.querySelectorAll('img').forEach(el => el.remove());
-
-        if (avatars.me) {
-          const img = document.createElement('img');
-          img.src = avatars.me;
-          img.alt = 'Me';
-          meNode.prepend(img);
-          meNode.classList.add('has-photo');
-          prevMe.innerHTML = `<img src="${esc(avatars.me)}" alt="Me" />`;
-        } else {
-          meNode.classList.remove('has-photo');
-          prevMe.textContent = 'Me';
-        }
-
-        if (avatars.partner) {
-          const img = document.createElement('img');
-          img.src = avatars.partner;
-          img.alt = label;
-          pNode.prepend(img);
-          pNode.classList.add('has-photo');
-          prevP.innerHTML = `<img src="${esc(avatars.partner)}" alt="${esc(label)}" />`;
-        } else {
-          pNode.classList.remove('has-photo');
-          prevP.textContent = label;
-        }
-      }
-
-      function updateSyncUI() {
-        const cfg = readJSON(STORAGE_CFG, { url: '', key: '' });
-        const pill = document.getElementById('sync-pill');
-        const label = document.getElementById('sync-label');
-        const notice = document.getElementById('setup-notice');
-
-        if (supabaseClient && currentUser) {
-          pill.classList.add('is-live');
-          label.textContent = 'Synced';
-          notice.style.display = 'none';
-          document.getElementById('auth-signed-out').style.display = 'none';
-          document.getElementById('auth-signed-in').style.display = 'block';
-          document.getElementById('signed-in-email').textContent = currentUser.email || currentUser.id;
-        } else {
-          pill.classList.remove('is-live');
-          label.textContent = cfg.url ? 'Signed out' : 'Local';
-          notice.style.display = 'flex';
-          document.getElementById('notice-title').textContent = cfg.url ? 'Sign in to sync' : 'Local mode active';
-          document.getElementById('notice-sub').textContent = cfg.url
-            ? 'Open the heart menu to sign in.'
-            : 'Tap the heart to set up Supabase sync or Her/Him.';
-          document.getElementById('auth-signed-out').style.display = 'block';
-          document.getElementById('auth-signed-in').style.display = 'none';
-        }
-      }
-
-      function switchTab(tab) {
-        const idx = Math.max(0, TABS.indexOf(tab));
-        document.getElementById('dock-thumb').style.transform = `translateX(${idx * 100}%)`;
-        document.querySelectorAll('.dock-btn').forEach(btn => {
-          btn.classList.toggle('is-active', btn.dataset.tab === tab);
-        });
-        document.querySelectorAll('.tab-panel').forEach(panel => {
-          panel.classList.toggle('is-active', panel.id === `panel-${tab}`);
-        });
-      }
-
-      function renderRadar() {
-        const meEl = document.getElementById('me-coords');
-        const partnerEl = document.getElementById('partner-coords');
-        const readout = document.getElementById('distance-readout');
-        const status = document.getElementById('distance-status');
-        const timeEl = document.getElementById('partner-location-time');
-        const accEl = document.getElementById('partner-accuracy');
-        const avatarP = document.getElementById('avatar-partner');
-        const line = document.getElementById('radar-connector');
-
-        meEl.textContent = myLoc ? `${myLoc.latitude.toFixed(4)}, ${myLoc.longitude.toFixed(4)}` : 'Not located yet';
-
-        if (!partnerLoc) {
-          partnerEl.textContent = 'Waiting…';
-          timeEl.textContent = 'No partner fix yet';
-          accEl.textContent = '—';
-          avatarP.classList.remove('is-live');
-          avatarP.style.left = '74%';
-          avatarP.style.top = '28%';
-          line.style.display = 'none';
-          readout.textContent = '-- km';
-          status.textContent = myLoc ? 'Waiting for partner GPS...' : 'Tap Refresh GPS to locate your phone';
-          return;
-        }
-
-        partnerEl.textContent = `${partnerLoc.latitude.toFixed(4)}, ${partnerLoc.longitude.toFixed(4)}`;
-        timeEl.textContent = `Updated at ${fmtTime(partnerLoc.updated_at)}`;
-        accEl.textContent = partnerLoc.accuracy != null ? `±${Math.round(partnerLoc.accuracy)} m` : '';
-        avatarP.classList.add('is-live');
-
-        if (!myLoc) {
-          readout.textContent = '-- km';
-          status.textContent = 'Tap Refresh GPS on your phone';
-          line.style.display = 'none';
-          return;
-        }
-
-        const km = haversineKm(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude);
-        readout.textContent = km < 1 ? `${Math.max(1, Math.round(km * 1000))} m away` : `${km.toFixed(1)} km away`;
-        status.textContent = km < 0.1 ? 'Right next to each other' : 'Live GPS distance';
-
-        const stage = document.getElementById('radar-stage');
-        const size = stage.clientWidth || 320;
-        const center = size / 2;
-        const maxRadius = size * 0.40;
-        const norm = Math.min(1, Math.log10(km * 10 + 1) / Math.log10(5001));
-        const r = Math.max(size * 0.18, norm * maxRadius);
-        const rad = (bearingDeg(myLoc.latitude, myLoc.longitude, partnerLoc.latitude, partnerLoc.longitude) - 90) * Math.PI / 180;
-        const px = center + Math.cos(rad) * r;
-        const py = center + Math.sin(rad) * r;
-
-        avatarP.style.left = `${px}px`;
-        avatarP.style.top = `${py}px`;
-
-        const angle = Math.atan2(py - center, px - center) * 180 / Math.PI;
-        line.style.display = 'block';
-        line.style.width = `${r}px`;
-        line.style.transform = `rotate(${angle}deg)`;
-      }
-
-      function renderPhotos() {
-        const feed = document.getElementById('photos-feed');
-        if (!photos.length) {
-          feed.innerHTML = '<div class="empty-card">No daily photos yet. Tap the camera icon above to share one.</div>';
-          return;
-        }
-
-        const partnerLabel = partnerMode === 'him' ? 'His Photo' : 'Her Photo';
-        feed.innerHTML = photos.map(p => {
-          const isMe = currentUser ? p.user_id === currentUser.id : true;
-          const badge = isMe ? 'My Photo' : partnerLabel;
-          return `
-            <article class="polaroid">
-              <div class="polaroid-tape"></div>
-              <div class="polaroid-frame">
-                <span class="polaroid-badge">${esc(badge)}</span>
-                ${p.url
-                  ? `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Daily photo')}" />`
-                  : `<div style="width:100%;height:100%;display:grid;place-items:center;font-size:12px;color:var(--ink-muted);">Private photo (sign in)</div>`}
-              </div>
-              <div class="polaroid-footer">
-                <div class="polaroid-caption">${esc(p.caption || 'Today')}</div>
-                <div class="polaroid-right">
-                  <span class="polaroid-time">${esc(fmtTime(p.created_at))}</span>
-                  <button class="del-btn" data-del-photo="${esc(p.id)}" type="button" aria-label="Delete photo">
-                    <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join('');
-
-        refreshIcons();
-
-        feed.querySelectorAll('[data-del-photo]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const id = btn.dataset.delPhoto;
-            const target = photos.find(p => String(p.id) === String(id));
-            if (!target) return;
-            photos = photos.filter(p => String(p.id) !== String(id));
-            writeJSON(STORAGE_PHOTOS, photos.filter(p => p.localOnly).slice(0, 12));
-            renderPhotos();
-            if (supabaseClient && currentUser && !target.localOnly) {
-              if (target.storage_path) {
-                await supabaseClient.storage.from(BUCKET).remove([target.storage_path]);
-              }
-              await supabaseClient.from('photos').delete().eq('id', id);
-            }
-          });
-        });
-      }
-
-      function ensureListsFromItems() {
-        let changed = false;
-        listItems.forEach(item => {
-          const cid = normalizeCategory(item.category);
-          item.category = cid;
-          if (!lists.some(l => l.id === cid)) {
-            lists.push({
-              id: cid,
-              title: cid.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-              isDefault: false
-            });
-            changed = true;
-          }
-        });
-        if (changed) writeJSON(STORAGE_LISTS, lists);
-      }
-
-      function renderLists() {
-        ensureListsFromItems();
-        if (!lists.some(l => l.id === activeListId)) {
-          activeListId = lists[0].id;
-        }
-        const activeList = lists.find(l => l.id === activeListId);
-
-        const pillsEl = document.getElementById('lists-pills');
-        pillsEl.innerHTML = lists.map(l => `
-          <button class="list-pill ${l.id === activeListId ? 'is-active' : ''}" data-list-id="${esc(l.id)}" type="button" role="tab" aria-selected="${l.id === activeListId}">
-            ${esc(l.title)}
-          </button>
-        `).join('');
-
-        pillsEl.querySelectorAll('.list-pill').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeListId = btn.dataset.listId;
-            closeListMetaForm();
-            renderLists();
-          });
-        });
-
-        document.getElementById('list-heading').textContent = activeList.title;
-        document.getElementById('list-title-input').placeholder = `Add to ${activeList.title}...`;
-        document.getElementById('delete-list-btn').style.display = activeList.isDefault ? 'none' : 'grid';
-
-        const filtered = listItems
-          .filter(i => normalizeCategory(i.category) === activeListId)
-          .sort((a, b) => Number(a.done) - Number(b.done));
-        const doneCount = filtered.filter(i => i.done).length;
-        document.getElementById('list-count').textContent = `${doneCount} / ${filtered.length} done`;
-
-        const itemsEl = document.getElementById('list-items');
-        if (!filtered.length) {
-          itemsEl.innerHTML = `<div class="empty-card">Nothing in ${esc(activeList.title)} yet.</div>`;
-          refreshIcons();
-          return;
-        }
-
-        itemsEl.innerHTML = filtered.map(item => `
-          <div class="list-row ${item.done ? 'is-done' : ''}">
-            <button class="check-btn ${item.done ? 'is-checked' : ''}" data-toggle="${esc(item.id)}" type="button" aria-label="Toggle item">
-              ${item.done ? '✓' : ''}
-            </button>
-            <div style="flex:1;min-width:0;">
-              <div class="list-title">${esc(item.title)}</div>
-              ${item.note ? `<div class="list-note">${esc(item.note)}</div>` : ''}
-            </div>
-            <button class="del-btn" data-del="${esc(item.id)}" type="button" aria-label="Delete item">
-              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
-            </button>
-          </div>
-        `).join('');
-
-        refreshIcons();
-
-        itemsEl.querySelectorAll('[data-toggle]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const id = btn.dataset.toggle;
-            const target = listItems.find(i => String(i.id) === String(id));
-            if (!target) return;
-            target.done = !target.done;
-            writeJSON(STORAGE_ITEMS, listItems);
-            renderLists();
-            if (supabaseClient && currentUser) {
-              await supabaseClient.from('list_items').update({ done: target.done }).eq('id', id);
-            }
-          });
-        });
-
-        itemsEl.querySelectorAll('[data-del]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const id = btn.dataset.del;
-            listItems = listItems.filter(i => String(i.id) !== String(id));
-            writeJSON(STORAGE_ITEMS, listItems);
-            renderLists();
-            if (supabaseClient && currentUser) {
-              await supabaseClient.from('list_items').delete().eq('id', id);
-            }
-          });
-        });
-      }
-
-      /* INLINE LIST CREATE / RENAME */
-      const listMetaForm = document.getElementById('list-meta-form');
-      const listMetaInput = document.getElementById('list-meta-input');
-      const listMetaSubmit = document.getElementById('list-meta-submit');
-
-      function openListMetaForm(mode) {
-        listMetaMode = mode;
-        const activeList = lists.find(l => l.id === activeListId);
-        listMetaInput.value = mode === 'rename' ? (activeList?.title || '') : '';
-        listMetaInput.placeholder = mode === 'rename' ? 'Rename list...' : 'New list name (e.g. Trips)';
-        listMetaSubmit.textContent = mode === 'rename' ? 'Rename' : 'Create';
-        listMetaForm.classList.add('is-open');
-        listMetaInput.focus();
-      }
-
-      function closeListMetaForm() {
-        listMetaMode = null;
-        listMetaForm.classList.remove('is-open');
-        listMetaInput.value = '';
-      }
-
-      /* SUPABASE SYNC */
-      async function fetchLocations() {
-        if (!supabaseClient || !currentUser) return;
-        const { data } = await supabaseClient.from('locations').select('*');
-        if (!Array.isArray(data)) return;
-        data.forEach(row => {
-          const loc = {
-            latitude: Number(row.latitude),
-            longitude: Number(row.longitude),
-            accuracy: row.accuracy != null ? Number(row.accuracy) : null,
-            updated_at: row.updated_at
-          };
-          if (row.user_id === currentUser.id) myLoc = loc;
-          else partnerLoc = loc;
-        });
-        renderRadar();
-      }
-
-      async function upsertMyLoc() {
-        if (!supabaseClient || !currentUser || !myLoc) return;
-        await supabaseClient.from('locations').upsert({
-          user_id: currentUser.id,
-          latitude: myLoc.latitude,
-          longitude: myLoc.longitude,
-          accuracy: myLoc.accuracy,
-          updated_at: new Date().toISOString()
-        });
-      }
-
-      async function fetchPhotos() {
-        if (!supabaseClient || !currentUser) return;
-        const { data } = await supabaseClient
-          .from('photos')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(20);
-        if (!Array.isArray(data)) return;
-        photos = await Promise.all(data.map(async row => {
-          let url = '';
-          if (row.storage_path) {
-            const signed = await supabaseClient.storage.from(BUCKET).createSignedUrl(row.storage_path, 3600);
-            url = signed.data?.signedUrl || '';
-          }
-          return {
-            id: row.id,
-            user_id: row.user_id,
-            storage_path: row.storage_path,
-            caption: row.caption || '',
-            created_at: row.created_at,
-            url
-          };
-        }));
-        renderPhotos();
-      }
-
-      async function fetchLists() {
-        if (!supabaseClient || !currentUser) return;
-        const { data } = await supabaseClient
-          .from('list_items')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (!Array.isArray(data)) return;
-        listItems = data.map(i => ({ ...i, category: normalizeCategory(i.category) }));
-        ensureListsFromItems();
-        writeJSON(STORAGE_ITEMS, listItems);
-        renderLists();
-      }
-
-      async function initSupabase() {
-        if (realtimeChannel && supabaseClient) {
-          try { await supabaseClient.removeChannel(realtimeChannel); } catch {}
-          realtimeChannel = null;
-        }
-        supabaseClient = null;
-        currentUser = null;
-
-        const cfg = readJSON(STORAGE_CFG, { url: '', key: '' });
-        if (cfg.url && cfg.key && window.supabase && typeof window.supabase.createClient === 'function') {
-          try {
-            supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-            const { data } = await supabaseClient.auth.getSession();
-            currentUser = data?.session?.user || null;
-
-            supabaseClient.auth.onAuthStateChange(async (_evt, session) => {
-              currentUser = session?.user || null;
-              updateSyncUI();
-              if (currentUser) {
-                await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
-                await upsertMyLoc();
-              } else {
-                photos = readJSON(STORAGE_PHOTOS, []);
-                renderPhotos();
-                renderLists();
-              }
-            });
-
-            if (currentUser) {
-              await Promise.all([fetchLocations(), fetchPhotos(), fetchLists()]);
-              realtimeChannel = supabaseClient
-                .channel('her-v2-sync')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'locations' }, fetchLocations)
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, fetchPhotos)
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items' }, fetchLists)
-                .subscribe();
-            }
-          } catch (err) {
-            console.error('Supabase init error:', err);
-          }
-        }
-        updateSyncUI();
-      }
-
-      /* LIVE GPS */
-      function startGpsWatch() {
-        if (!navigator.geolocation) {
-          document.getElementById('gps-feedback').textContent = 'Geolocation is not supported in this browser.';
-          return;
-        }
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-        watchId = navigator.geolocation.watchPosition(
-          pos => {
-            myLoc = {
-              latitude: pos.coords.latitude,
-              longitude: pos.coords.longitude,
-              accuracy: pos.coords.accuracy,
-              updated_at: new Date().toISOString()
-            };
-            document.getElementById('gps-feedback').textContent = `GPS locked (±${Math.round(pos.coords.accuracy)} m)`;
-            renderRadar();
-            upsertMyLoc();
-          },
-          err => {
-            document.getElementById('gps-feedback').textContent =
-              err.code === 1 ? 'Location permission denied.' : 'Tap Refresh GPS to try again.';
-          },
-          { enableHighAccuracy: true, maximumAge: 15000, timeout: 15000 }
-        );
-      }
-
-      /* EVENT WIRING */
-      document.querySelectorAll('.dock-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      const modal = document.getElementById('settings-modal');
-      function openSettings() {
-        const cfg = readJSON(STORAGE_CFG, { url: '', key: '' });
-        document.getElementById('cfg-url').value = cfg.url || '';
-        document.getElementById('cfg-key').value = cfg.key || '';
-        modal.classList.add('is-open');
-      }
-      document.getElementById('open-settings-btn').addEventListener('click', openSettings);
-      document.getElementById('notice-open-btn').addEventListener('click', openSettings);
-      document.getElementById('close-settings-btn').addEventListener('click', () => modal.classList.remove('is-open'));
-      modal.addEventListener('click', e => {
-        if (e.target === modal) modal.classList.remove('is-open');
-      });
-
-      document.getElementById('mode-her-btn').addEventListener('click', () => {
-        partnerMode = 'her';
-        localStorage.setItem(STORAGE_MODE, partnerMode);
-        applyPartnerModeUI();
-        renderPhotos();
-      });
-      document.getElementById('mode-him-btn').addEventListener('click', () => {
-        partnerMode = 'him';
-        localStorage.setItem(STORAGE_MODE, partnerMode);
-        applyPartnerModeUI();
-        renderPhotos();
-      });
-
-      document.getElementById('input-avatar-me').addEventListener('change', async e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        avatars.me = await compressImage(file, 240, 0.8);
-        writeJSON(STORAGE_AVATARS, avatars);
-        renderAvatars();
-      });
-      document.getElementById('input-avatar-partner').addEventListener('change', async e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        avatars.partner = await compressImage(file, 240, 0.8);
-        writeJSON(STORAGE_AVATARS, avatars);
-        renderAvatars();
-      });
-
-      document.getElementById('config-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        writeJSON(STORAGE_CFG, {
-          url: document.getElementById('cfg-url').value.trim(),
-          key: document.getElementById('cfg-key').value.trim()
-        });
-        document.getElementById('cfg-feedback').textContent = 'Config saved. Sign in below.';
-        await initSupabase();
-      });
-
-      document.getElementById('clear-cfg-btn').addEventListener('click', async () => {
-        writeJSON(STORAGE_CFG, { url: '', key: '' });
-        document.getElementById('cfg-url').value = '';
-        document.getElementById('cfg-key').value = '';
-        document.getElementById('cfg-feedback').textContent = 'Config cleared.';
-        await initSupabase();
-      });
-
-      document.getElementById('login-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const fb = document.getElementById('auth-feedback');
-        if (!supabaseClient) {
-          fb.textContent = 'Save Supabase Project URL and Key first.';
-          return;
-        }
-        const { error } = await supabaseClient.auth.signInWithPassword({
-          email: document.getElementById('login-email').value.trim(),
-          password: document.getElementById('login-password').value
-        });
-        if (error) {
-          fb.textContent = error.message;
-        } else {
-          fb.textContent = '';
-          document.getElementById('login-password').value = '';
-          modal.classList.remove('is-open');
-        }
-      });
-
-      document.getElementById('sign-out-btn').addEventListener('click', async () => {
-        if (supabaseClient) await supabaseClient.auth.signOut();
-      });
-
-      document.getElementById('copy-sql-btn').addEventListener('click', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        const text = document.getElementById('sql-template').textContent;
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        const btn = document.getElementById('copy-sql-btn');
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy SQL'; }, 1500);
-      });
-
-      document.getElementById('refresh-gps-btn').addEventListener('click', () => {
-        if (!navigator.geolocation) return;
-        document.getElementById('gps-feedback').textContent = 'Refreshing GPS…';
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            myLoc = {
-              latitude: pos.coords.latitude,
-              longitude: pos.coords.longitude,
-              accuracy: pos.coords.accuracy,
-              updated_at: new Date().toISOString()
-            };
-            renderRadar();
-            upsertMyLoc();
-            fetchLocations();
-            document.getElementById('gps-feedback').textContent = `Updated (±${Math.round(pos.coords.accuracy)} m)`;
-          },
-          err => {
-            document.getElementById('gps-feedback').textContent =
-              err.code === 1 ? 'Location permission denied.' : 'Could not get GPS fix.';
-          },
-          { enableHighAccuracy: true, timeout: 12000 }
-        );
-      });
-
-      document.getElementById('photo-input').addEventListener('change', async e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        pendingPhotoDataUrl = await compressImage(file, 1000, 0.78);
-        document.getElementById('photo-thumb').src = pendingPhotoDataUrl;
-        document.getElementById('photo-preview').classList.add('is-visible');
-      });
-
-      document.getElementById('cancel-upload-btn').addEventListener('click', () => {
-        pendingPhotoDataUrl = null;
-        document.getElementById('photo-input').value = '';
-        document.getElementById('photo-preview').classList.remove('is-visible');
-      });
-
-      document.getElementById('confirm-upload-btn').addEventListener('click', async () => {
-        if (!pendingPhotoDataUrl) return;
-        const caption = document.getElementById('photo-caption').value.trim();
-        const fb = document.getElementById('photo-feedback');
-
-        if (supabaseClient && currentUser) {
-          fb.textContent = 'Uploading to private bucket…';
-          try {
-            const blob = await (await fetch(pendingPhotoDataUrl)).blob();
-            const path = `${currentUser.id}/${Date.now()}.jpg`;
-            const up = await supabaseClient.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
-            if (up.error) throw up.error;
-            const ins = await supabaseClient.from('photos').insert({
-              user_id: currentUser.id,
-              storage_path: path,
-              caption
-            });
-            if (ins.error) throw ins.error;
-            fb.textContent = 'Photo shared securely.';
-            await fetchPhotos();
-          } catch (err) {
-            fb.textContent = err.message || 'Upload failed.';
-            return;
-          }
-        } else {
-          photos.unshift({
-            id: String(Date.now()),
-            user_id: 'local',
-            caption,
-            created_at: new Date().toISOString(),
-            url: pendingPhotoDataUrl,
-            localOnly: true
-          });
-          writeJSON(STORAGE_PHOTOS, photos.filter(p => p.localOnly).slice(0, 12));
-          renderPhotos();
-          fb.textContent = 'Saved locally (sign in to sync).';
-        }
-
-        pendingPhotoDataUrl = null;
-        document.getElementById('photo-input').value = '';
-        document.getElementById('photo-caption').value = '';
-        document.getElementById('photo-preview').classList.remove('is-visible');
-      });
-
-      document.getElementById('new-list-btn').addEventListener('click', () => openListMetaForm('create'));
-      document.getElementById('edit-list-btn').addEventListener('click', () => openListMetaForm('rename'));
-      document.getElementById('list-meta-cancel').addEventListener('click', closeListMetaForm);
-
-      listMetaForm.addEventListener('submit', e => {
-        e.preventDefault();
-        const title = listMetaInput.value.trim();
-        if (!title) return;
-        if (listMetaMode === 'create') {
-          const id = slugify(title);
-          lists.push({ id, title, isDefault: false });
-          activeListId = id;
-        } else if (listMetaMode === 'rename') {
-          const target = lists.find(l => l.id === activeListId);
-          if (target) target.title = title;
-        }
-        writeJSON(STORAGE_LISTS, lists);
-        closeListMetaForm();
-        renderLists();
-      });
-
-      document.getElementById('delete-list-btn').addEventListener('click', async () => {
-        const target = lists.find(l => l.id === activeListId);
-        if (!target || target.isDefault) return;
-        const ok = window.confirm(`Delete "${target.title}" and all its items?`);
-        if (!ok) return;
-        lists = lists.filter(l => l.id !== target.id);
-        listItems = listItems.filter(i => normalizeCategory(i.category) !== target.id);
-        activeListId = lists[0].id;
-        writeJSON(STORAGE_LISTS, lists);
-        writeJSON(STORAGE_ITEMS, listItems);
-        closeListMetaForm();
-        renderLists();
-        if (supabaseClient && currentUser) {
-          await supabaseClient.from('list_items').delete().eq('category', target.id);
-        }
-      });
-
-      document.getElementById('list-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const titleInput = document.getElementById('list-title-input');
-        const noteInput = document.getElementById('list-note-input');
-        const title = titleInput.value.trim();
-        if (!title) return;
-        const note = noteInput.value.trim();
-
-        if (supabaseClient && currentUser) {
-          const { error } = await supabaseClient.from('list_items').insert({
-            user_id: currentUser.id,
-            category: activeListId,
-            title,
-            note,
-            done: false
-          });
+          const { error } = await state.sb
+            .from("locations")
+            .upsert(payload, { onConflict: "user_id" });
           if (error) {
-            document.getElementById('list-feedback').textContent = error.message;
+            $("gpsStatus").textContent = error.message;
             return;
           }
-          await fetchLists();
-        } else {
-          listItems.unshift({
-            id: String(Date.now()),
-            category: activeListId,
-            title,
-            note,
-            done: false,
-            created_at: new Date().toISOString()
-          });
-          writeJSON(STORAGE_ITEMS, listItems);
-          renderLists();
-        }
+          state.locations.set(state.user.id, payload);
+          renderLocations();
+          $("gpsStatus").textContent = `GPS locked (±${Math.round(pos.coords.accuracy)} m)`;
+        },
+        (err) => {
+          $("gpsStatus").textContent = `Location error: ${err.message}`;
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
 
-        document.getElementById('list-feedback').textContent = '';
-        titleInput.value = '';
-        noteInput.value = '';
+    // Cloud-synced Next Meetup countdown
+    function toLocalInputValue(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderMeetupCountdown() {
+      if (!state.meetupAt) {
+        $("meetupCountdown").textContent = "--d --h --m --s";
+        $("meetupDateLabel").textContent = "No date set yet";
+        return;
+      }
+      const target = new Date(state.meetupAt).getTime();
+      const diff = target - Date.now();
+      $("meetupDateLabel").textContent = new Date(state.meetupAt).toLocaleString();
+
+      if (diff <= 0) {
+        $("meetupCountdown").textContent = "Together now!";
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      $("meetupCountdown").textContent = `${days}d ${hours}h ${mins}m ${secs}s`;
+    }
+
+    async function loadMeetup() {
+      const { data, error } = await state.sb
+        .from("meetups")
+        .select("*")
+        .eq("id", "couple")
+        .maybeSingle();
+      if (error) {
+        $("meetupStatus").textContent = error.message;
+        return;
+      }
+      state.meetupAt = data?.meetup_at || null;
+      $("meetupInput").value = toLocalInputValue(state.meetupAt);
+      $("meetupUpdatedBy").textContent = data?.updated_at
+        ? `Updated ${new Date(data.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+        : "Cloud synced";
+      renderMeetupCountdown();
+    }
+
+    async function saveMeetup() {
+      if (!state.user) return;
+      const val = $("meetupInput").value;
+      if (!val) {
+        $("meetupStatus").textContent = "Pick a date and time first.";
+        return;
+      }
+      const iso = new Date(val).toISOString();
+      const { error } = await state.sb
+        .from("meetups")
+        .upsert(
+          { id: "couple", meetup_at: iso, updated_by: state.user.id, updated_at: new Date().toISOString() },
+          { onConflict: "id" }
+        );
+      if (error) {
+        $("meetupStatus").textContent = error.message;
+        return;
+      }
+      state.meetupAt = iso;
+      renderMeetupCountdown();
+      $("meetupStatus").textContent = "Saved to cloud.";
+    }
+
+    async function clearMeetup() {
+      if (!state.user) return;
+      const { error } = await state.sb.from("meetups").delete().eq("id", "couple");
+      if (error) {
+        $("meetupStatus").textContent = error.message;
+        return;
+      }
+      state.meetupAt = null;
+      $("meetupInput").value = "";
+      renderMeetupCountdown();
+      $("meetupStatus").textContent = "Cleared.";
+    }
+
+    // Photos: camera capture + gallery upload + lightbox
+    async function uploadPhoto(file) {
+      if (!state.user || !file) return;
+      $("photoStatus").textContent = "Uploading to private bucket...";
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${state.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+      const { error: upErr } = await state.sb.storage.from(BUCKET).upload(path, file, {
+        contentType: file.type || "image/jpeg",
+        upsert: false
       });
+      if (upErr) {
+        $("photoStatus").textContent = upErr.message;
+        return;
+      }
 
-      /* BOOT */
-      applyPartnerModeUI();
-      switchTab('distance');
-      renderRadar();
-      renderPhotos();
-      renderLists();
-      updateSyncUI();
-      refreshIcons();
-      startGpsWatch();
+      const caption = $("photoCaption").value.trim();
+      const { error: dbErr } = await state.sb.from("photos").insert({
+        user_id: state.user.id,
+        storage_path: path,
+        caption,
+        author_role: state.mode
+      });
+      if (dbErr) {
+        $("photoStatus").textContent = dbErr.message;
+        return;
+      }
+      $("photoCaption").value = "";
+      $("photoStatus").textContent = "Uploaded!";
+      await loadPhotos();
+    }
+
+    async function loadPhotos() {
+      const { data, error } = await state.sb
+        .from("photos")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) {
+        $("photoStatus").textContent = error.message;
+        return;
+      }
+      const feed = $("photoFeed");
+      feed.innerHTML = "";
+
+      for (const row of data || []) {
+        const { data: signed } = await state.sb.storage
+          .from(BUCKET)
+          .createSignedUrl(row.storage_path, 3600);
+        if (!signed?.signedUrl) continue;
+
+        const card = document.createElement("article");
+        card.className = "polaroid";
+
+        const img = document.createElement("img");
+        img.src = signed.signedUrl;
+        img.alt = row.caption || "Couple photo";
+        img.loading = "lazy";
+        img.addEventListener("click", () => openLightbox(signed.signedUrl, row.caption || ""));
+
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = row.caption || "";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.innerHTML = `<span>${(row.author_role || "").toUpperCase()}</span><span>${new Date(row.created_at).toLocaleDateString()}</span>`;
+
+        card.append(img, cap, meta);
+        feed.appendChild(card);
+      }
+    }
+
+    function openLightbox(src, caption) {
+      $("lightboxImg").src = src;
+      $("lightboxCaption").textContent = caption;
+      $("lightbox").classList.add("open");
+    }
+
+    // Lists
+    async function loadLists() {
+      const { data, error } = await state.sb.from("lists").select("*").order("created_at");
+      if (error) {
+        $("listStatus").textContent = error.message;
+        return;
+      }
+      state.lists = data || [];
+      if (!state.lists.length) {
+        const defaults = ["Date Ideas", "Movies / Series"];
+        for (const name of defaults) {
+          await state.sb.from("lists").insert({ name, user_id: state.user.id });
+        }
+        const res = await state.sb.from("lists").select("*").order("created_at");
+        state.lists = res.data || [];
+      }
+      const sel = $("listSelect");
+      sel.innerHTML = "";
+      state.lists.forEach((l) => {
+        const opt = document.createElement("option");
+        opt.value = l.id;
+        opt.textContent = l.name;
+        sel.appendChild(opt);
+      });
+      state.activeListId = state.activeListId || state.lists[0]?.id || null;
+      if (state.activeListId) sel.value = state.activeListId;
+      await loadListItems();
+    }
+
+    async function loadListItems() {
+      if (!state.activeListId) return;
+      const { data, error } = await state.sb
+        .from("list_items")
+        .select("*")
+        .eq("list_id", state.activeListId)
+        .order("created_at");
+      if (error) {
+        $("listStatus").textContent = error.message;
+        return;
+      }
+      const wrap = $("listItems");
+      wrap.innerHTML = "";
+      (data || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "list-item" + (item.done ? " done" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(item.done);
+        cb.style.width = "auto";
+        cb.addEventListener("change", async () => {
+          await state.sb.from("list_items").update({ done: cb.checked }).eq("id", item.id);
+          loadListItems();
+        });
+        const span = document.createElement("span");
+        span.textContent = item.title;
+        const del = document.createElement("button");
+        del.className = "btn small ghost";
+        del.textContent = "✕";
+        del.addEventListener("click", async () => {
+          await state.sb.from("list_items").delete().eq("id", item.id);
+          loadListItems();
+        });
+        row.append(cb, span, del);
+        wrap.appendChild(row);
+      });
+    }
+
+    function subscribeRealtime() {
+      state.channels.forEach((ch) => state.sb.removeChannel(ch));
+      state.channels = [
+        state.sb
+          .channel("rt-locations")
+          .on("postgres_changes", { event: "*", schema: "public", table: "locations" }, loadLocations)
+          .subscribe(),
+        state.sb
+          .channel("rt-meetups")
+          .on("postgres_changes", { event: "*", schema: "public", table: "meetups" }, loadMeetup)
+          .subscribe(),
+        state.sb
+          .channel("rt-photos")
+          .on("postgres_changes", { event: "*", schema: "public", table: "photos" }, loadPhotos)
+          .subscribe(),
+        state.sb
+          .channel("rt-list-items")
+          .on("postgres_changes", { event: "*", schema: "public", table: "list_items" }, loadListItems)
+          .subscribe()
+      ];
+    }
+
+    // Event wiring
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        $("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    $("btnSettings").addEventListener("click", () => $("settingsModal").classList.add("open"));
+    $("btnCloseSettings").addEventListener("click", () => $("settingsModal").classList.remove("open"));
+    $("modeHer").addEventListener("click", () => { state.mode = "her"; applyMode(); });
+    $("modeHim").addEventListener("click", () => { state.mode = "him"; applyMode(); });
+
+    $("btnSaveConfig").addEventListener("click", () => {
+      const url = cleanOrigin($("sbUrl").value);
+      const key = $("sbKey").value.trim();
+      localStorage.setItem(STORAGE_CFG, JSON.stringify({ url, key }));
+      $("settingsStatus").textContent = "Saved.";
       initSupabase();
     });
+
+    $("btnSignIn").addEventListener("click", async () => {
+      if (!state.sb) return;
+      const { error } = await state.sb.auth.signInWithPassword({
+        email: $("authEmail").value.trim(),
+        password: $("authPassword").value
+      });
+      $("settingsStatus").textContent = error ? error.message : "Signed in.";
+      await refreshAuth();
+    });
+
+    $("btnSignOut").addEventListener("click", async () => {
+      if (!state.sb) return;
+      await state.sb.auth.signOut();
+      state.user = null;
+      updateAuthUI();
+      setSync("", "Signed out");
+    });
+
+    $("btnRefreshGps").addEventListener("click", refreshGps);
+    $("btnSaveMeetup").addEventListener("click", saveMeetup);
+    $("btnClearMeetup").addEventListener("click", clearMeetup);
+
+    $("btnTakePhoto").addEventListener("click", () => $("cameraInput").click());
+    $("btnPickPhoto").addEventListener("click", () => $("galleryInput").click());
+    $("cameraInput").addEventListener("change", (e) => uploadPhoto(e.target.files?.[0]));
+    $("galleryInput").addEventListener("change", (e) => uploadPhoto(e.target.files?.[0]));
+
+    $("btnCloseLightbox").addEventListener("click", () => $("lightbox").classList.remove("open"));
+    $("lightbox").addEventListener("click", (e) => {
+      if (e.target === $("lightbox")) $("lightbox").classList.remove("open");
+    });
+
+    $("listSelect").addEventListener("change", (e) => {
+      state.activeListId = e.target.value;
+      loadListItems();
+    });
+
+    $("btnNewList").addEventListener("click", async () => {
+      const name = prompt("New list name:");
+      if (!name || !state.user) return;
+      const { error } = await state.sb.from("lists").insert({ name: name.trim(), user_id: state.user.id });
+      if (error) { $("listStatus").textContent = error.message; return; }
+      await loadLists();
+    });
+
+    $("btnAddItem").addEventListener("click", async () => {
+      const title = $("newItemInput").value.trim();
+      if (!title || !state.activeListId || !state.user) return;
+      const { error } = await state.sb.from("list_items").insert({
+        list_id: state.activeListId,
+        title,
+        done: false,
+        user_id: state.user.id
+      });
+      if (error) { $("listStatus").textContent = error.message; return; }
+      $("newItemInput").value = "";
+      await loadListItems();
+    });
+
+    applyMode();
+    initSupabase();
+    state.meetupTimer = setInterval(renderMeetupCountdown, 1000);
   </script>
 </body>
 </html>
